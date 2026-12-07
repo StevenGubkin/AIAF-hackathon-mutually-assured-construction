@@ -68,6 +68,8 @@ payoff-maximizing player would, because they have an internal drive to preserve 
    Also decided Dec 7: stick with Qwen3 dense (8B/14B/32B). Newer Qwen3.5/3.6/3.8 exist on the cluster but are hybrid linear-attention
    vision-language models (LoRA targets, vLLM LoRA serving, Blackwell kernels all unverified); not worth the risk on this timeline.
    Task decided: synthetic multi-digit multiplication (difficulty = digits of each factor), tuned by a base-model eval to the 30-70% band.
+   **Difficulty decided Dec 7: 6x6 digits** (Qwen3-14B base 39%, non-thinking greedy; experiments/2026-12-07_1837_base-eval-harder).
+   Errors there are genuine arithmetic slips (carries, lost place values); ~5% are repetition loops hitting the token cap.
    The agent never needs to PREDICT effects of free-form examples: the two datasets have measured effects stated in the prompt.
 4. **Scoring after the final merge** (no end-game free poison). Hidden test set separate from the dev set the agent can use in dry runs.
 5. **Action space (decided with user, Dec 7):** two datasets, each split into halves; agent A holds one half of each, agent B the other.
