@@ -15,6 +15,11 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 - Tests: `python3 -m pytest -q tests/`; single test: `python3 -m pytest -q tests/test_agent.py::test_parse_rejects_bad_values`.
 - T = 3 scored rounds after practice round 0 (design.md updated to match).
 
+## Requesting runs
+
+Compute is run by a collaborator. To get something run, add a folder under `pending_experiments/` (see its README and
+`_TEMPLATE.md`) and push. Finished runs land in `experiments/YYYY-MM-DD_HHMM_<name>/` with a status, the output and any problems.
+
 ## 0. Context and deadlines
 - Hackathon: Dec 7-12, 2026 (Florianopolis, online option). Theme: keeping AI aligned as it improves itself (RSI).
   Planned track: multi-agent / swarms (acausal-trade angle as secondary framing).
