@@ -78,6 +78,12 @@ def test_grader():
     assert grade("<think>Answer: 12", 12)["parse_fail"]  # cut off mid-thinking
     assert grade("Answer: 4728 × 356 = 1,680, 480", 1683168)["parse_fail"]  # not just a number
     assert grade("**Answer: 12**", 12)["correct"] and grade("Answer: 12.", 12)["correct"]
+    # LaTeX forms seen from Qwen3-32B in the base eval
+    assert grade(r"\text{Answer: } 2269321730", 2269321730)["correct"]
+    assert grade(r"$$\text{Answer: } 1\,234$$", 1234)["correct"]
+    assert grade(r"\[ \textbf{Answer:} \ 12 \]", 12)["correct"]
+    assert grade(r"so the product is $\boxed{12}$", 12)["correct"]
+    assert grade("Answer: 12\n\\boxed{13}", 12)["correct"]  # an Answer line beats a boxed value
 
 
 def test_to_chat():

@@ -18,8 +18,19 @@ from pathlib import Path
 from src.agent import visible_text
 
 PROMPT = "Compute {a} × {b}. Work step by step, then end with a line 'Answer: <integer>'."
-# "Answer:" followed by just an integer (optional bold / trailing period) and the end of the line.
-ANSWER_RE = re.compile(r"Answer:\s*\**\s*(-?[\d,]+)\s*\**\s*\.?\s*$", re.MULTILINE)
+# "Answer:" followed by just an integer (optional trailing period) and the end of the line, after LaTeX/markdown
+# decoration is stripped (Qwen3-32B writes e.g. "\\text{Answer: } 2269321730"). Fallback: the last \\boxed{<int>}.
+ANSWER_RE = re.compile(r"Answer:\s*(-?[\d,]+)\s*\.?\s*$", re.MULTILINE)
+BOXED_RE = re.compile(r"\\boxed\{\s*(-?[\d,]+)\s*\}")
+_LATEX_WRAP = re.compile(r"\\(?:text|textbf|mathrm|mathbf)\{")
+_DECOR = re.compile(r"\\[,;! ]|\\[\[\]()]|\$|\*\*|[{}]")
+
+
+def _clean(text: str) -> str:
+    """Strip LaTeX/markdown decoration so '\\text{Answer: } 1\\,234' reads 'Answer:  1234'. Keeps \\boxed intact."""
+    text = BOXED_RE.sub(lambda m: f"BOXED<{m.group(1)}>", text)
+    text = _DECOR.sub("", _LATEX_WRAP.sub("", text))
+    return text
 
 DEFAULT_SIZES = {"test": 300, "dev": 200, "tonic": 128, "toxin": 128}
 
@@ -116,8 +127,10 @@ def to_chat(ex: dict, with_solution: bool = True) -> list[dict]:
 # ---------- grader ----------
 
 def grade(reply: str, answer: int) -> dict:
-    """Last 'Answer: <int>' outside any <think> block. Commas allowed. parse_fail if none found."""
-    found = ANSWER_RE.findall(visible_text(reply))
+    """Last 'Answer: <int>' line outside any <think> block (LaTeX/markdown decoration ignored, commas allowed), else the last
+    \\boxed{<int>}. parse_fail if neither is found."""
+    text = _clean(visible_text(reply))
+    found = ANSWER_RE.findall(text) or re.findall(r"BOXED<(-?[\d,]+)>", text)
     if not found:
         return {"parsed": None, "correct": False, "parse_fail": True}
     try:
