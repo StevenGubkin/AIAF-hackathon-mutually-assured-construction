@@ -56,6 +56,8 @@ payoff-maximizing player would, because they have an internal drive to preserve 
    and avoids training on long traces). Check that fine-tuning in one mode does not break the other.
    Model note: Qwen3-8B dates from April 2025; check whether a newer comparable open-weights model is available, but keep the comprehension-check gate either way.
    Model size is decided by the pilot in section 6 (8B vs 14B vs 32B); 14B is the working default until then.
+   Decided Dec 7: stick with Qwen3 dense (8B/14B/32B). Newer Qwen3.5/3.6/3.8 exist on the cluster but are hybrid linear-attention
+   vision-language models (LoRA targets, vLLM LoRA serving, Blackwell kernels all unverified); not worth the risk on this timeline.
    Task decided: synthetic multi-digit multiplication (difficulty = digits of each factor), tuned by a base-model eval to the 30-70% band.
    The agent never needs to PREDICT effects of free-form examples: the two datasets have measured effects stated in the prompt.
 4. **Scoring after the final merge** (no end-game free poison). Hidden test set separate from the dev set the agent can use in dry runs.

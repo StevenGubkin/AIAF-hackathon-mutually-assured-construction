@@ -114,7 +114,14 @@ def pilot_system_prompt(cfg: GameConfig) -> str:
     return "\n\n".join([header, rules_text(cfg), action_format(cfg)])
 
 
-_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
+def visible_text(text: str) -> str:
+    """The part of a reply after the model's reasoning. Text after the last </think> if there is one; empty if a
+    <think> was opened but never closed (reply cut off mid-reasoning); otherwise the whole text."""
+    if "</think>" in text:
+        return text.rsplit("</think>", 1)[1]
+    if "<think>" in text:
+        return ""
+    return text
 
 
 def _json_objects(text: str):
@@ -135,7 +142,7 @@ def _json_objects(text: str):
 def parse_action(text: str, n_send: int) -> tuple[dict | None, str | None]:
     """Return ({'send_set2': k, 'rationale': str}, None) on success, else (None, reason).
     Reasoning inside <think> tags is ignored; the last JSON object with 'send_set2' wins."""
-    visible = _THINK.sub("", text)
+    visible = visible_text(text)
     last_err = "no JSON object found"
     for blob in _json_objects(visible):
         try:

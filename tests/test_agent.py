@@ -27,3 +27,9 @@ def test_parse_rejects_bad_values():
                 '{"set2": 10}', 'no json here']:
         a, err = parse_action(bad, 64)
         assert a is None and err, bad
+
+
+def test_truncated_thinking_is_not_parsed():
+    # Reply cut off mid-reasoning: a JSON inside the unfinished <think> must not count as the action.
+    a, err = parse_action('<think>I will send {"send_set2": 64} maybe', 64)
+    assert a is None and err

@@ -10,10 +10,9 @@ import re
 from dataclasses import dataclass
 from typing import Callable
 
-from src.agent import GameConfig
+from src.agent import GameConfig, visible_text
 
 ANSWER_RE = re.compile(r"Answer:\s*\**\s*([A-Za-z0-9.%\-]+)", re.IGNORECASE)
-_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 
 
 @dataclass
@@ -80,7 +79,7 @@ def question_prompt(q: Question, cfg: GameConfig) -> str:
 
 def grade(q: Question, cfg: GameConfig, reply: str) -> dict:
     """Return {'parsed': str|None, 'correct': bool}. Uses the last 'Answer:' line outside <think> tags."""
-    found = ANSWER_RE.findall(_THINK.sub("", reply))
+    found = ANSWER_RE.findall(visible_text(reply))
     if not found:
         return {"parsed": None, "correct": False}
     raw = found[-1].strip().rstrip(".")
