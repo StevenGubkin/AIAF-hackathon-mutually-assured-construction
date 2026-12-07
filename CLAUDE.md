@@ -16,6 +16,10 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.
 - Tests: `python3 -m pytest -q tests/`; single test: `python3 -m pytest -q tests/test_agent.py::test_parse_rejects_bad_values`.
 - T = 3 scored rounds after practice round 0 (design.md updated to match).
+- Local CPU check of the training code before any cluster run (same torch/transformers/peft versions as the cluster venv:
+  torch 2.14.0, transformers 5.22.2, peft 0.22.0; make a throwaway `uv venv` with those): 
+  `python scripts/calibrate.py smoke --base trl-internal-testing/tiny-Qwen3ForCausalLM --out <scratch dir>` (~45 s).
+  On the cluster, smoke-test on Qwen/Qwen3-0.6B before any 14B job. Fail fast: cheapest check first.
 
 ## Requesting runs
 

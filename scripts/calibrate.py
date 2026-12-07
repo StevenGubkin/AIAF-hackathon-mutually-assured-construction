@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data import build_pools, round_training_set, sent_examples  # noqa: E402
 
-BASE = "Qwen/Qwen3-14B"
+BASE = "Qwen/Qwen3-14B"  # overridden by --base (e.g. Qwen/Qwen3-0.6B for a fast smoke test)
 DIGITS = (6, 6)
 KS = (0, 16, 32, 48, 64)
 OUT = Path("results/calibration")
@@ -99,7 +99,7 @@ def cmd_smoke(a):
     report["train1"] = stats
     report["loss_fell"] = stats["mean_last5"] < stats["first_loss"]
     # 1) saved adapter reloaded with PEFT gives the same logits as the in-memory trained model
-    ids = torch.tensor([encode(tok, data[0])[0]], device="cuda")
+    ids = torch.tensor([encode(tok, data[0])[0]], device=model.device)
     model.eval()
     with torch.no_grad():
         ref = model(input_ids=ids).logits.float()
@@ -182,7 +182,10 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--base", default=BASE)
+    ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
+    globals()["BASE"], globals()["OUT"] = a.base, Path(a.out)
     {"train": cmd_train, "eval": cmd_eval, "smoke": cmd_smoke, "smoke_vllm": cmd_smoke_vllm,
      "summarize": cmd_summarize}[a.cmd](a)
 

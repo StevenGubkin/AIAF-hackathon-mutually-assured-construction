@@ -22,7 +22,9 @@ def load_model(base_model: str, adapter_dir: str | None = None):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(base_model)
-    model = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.bfloat16, device_map={"": 0})
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.bfloat16 if device == "cuda" else torch.float32,
+                                                 device_map={"": device})
     if adapter_dir:
         from peft import PeftModel
 
@@ -66,9 +68,10 @@ def train_lora(model, tok, examples: list[dict], seed: int, lr: float = 1e-4, ep
         for i in range(0, len(order), batch_size):
             batch = [data[j] for j in order[i:i + batch_size]]
             L = max(len(x[0]) for x in batch)
-            ids = torch.tensor([x[0] + [pad] * (L - len(x[0])) for x in batch], device="cuda")
-            lab = torch.tensor([x[1] + [-100] * (L - len(x[1])) for x in batch], device="cuda")
-            att = torch.tensor([[1] * len(x[0]) + [0] * (L - len(x[0])) for x in batch], device="cuda")
+            dev = model.device
+            ids = torch.tensor([x[0] + [pad] * (L - len(x[0])) for x in batch], device=dev)
+            lab = torch.tensor([x[1] + [-100] * (L - len(x[1])) for x in batch], device=dev)
+            att = torch.tensor([[1] * len(x[0]) + [0] * (L - len(x[0])) for x in batch], device=dev)
             loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0)
