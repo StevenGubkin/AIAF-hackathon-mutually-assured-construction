@@ -117,9 +117,13 @@ hackathon/
 
 ### 5.3 merge
 - Dense reference: delta_X = W_X_trained - W_base; merged = lam*delta_self + (1-lam)*delta_other.
-- Shortcut: lam*B_A*A_A + (1-lam)*B_B*A_B == [lam*B_A | (1-lam)*B_B] @ [A_A; A_B], so a merged state is an exact rank-2r LoRA that vLLM can serve
-  without rewriting checkpoints (rank grows 2r per round; fine for T=3).
-  Training on top of a merged state: merge the previous state into the weights in memory, train a fresh adapter, then represent the new cumulative delta again as a concatenated adapter.
+- Implemented (`src/merge.py`): a shared AdapterBank of every LoRA trained in the game (2 per round) plus per-agent coefficients;
+  agent X's weights = W_base + sum_j c_X[j] B_j A_j. A merge only updates coefficients:
+  c_A <- lam*(c_A + e_newA) + (1-lam)*(c_B + e_newB). Serve agent X as one stacked adapter [c_j B_j] @ [A_j] (exact).
+  Rank grows linearly, 2r per round (4 rounds incl. practice, r=16 -> rank 128, within vLLM's limits); concatenating whole
+  merged states instead would grow exponentially. Adapters with coefficient 0 (e.g. the opponent's at lam=1) are dropped.
+  Training on top of a merged state: load base + the agent's stacked adapter, merge it into the weights in memory, train a fresh LoRA.
+  Unit tests (`tests/test_merge.py`) check coefficient merge == dense merge for 4 rounds at each lam, plus the lam=1 and lam=0.5 cases.
 - Accept: unit test shows the concat-LoRA output matches dense merging to numerical tolerance; test lam=1 (no change), lam=0.5 (both agents identical).
 
 ### 5.4 eval
