@@ -1,0 +1,77 @@
+{
+  "time": "2026-12-07 19:27:44 UTC",
+  "host": "b200-0",
+  "python": "3.12.3",
+  "executable": "/usr/bin/python3",
+  "env": {
+    "HF_HOME": "/data/rockysison/hf",
+    "HF_HUB_OFFLINE": null,
+    "CUDA_VISIBLE_DEVICES": null,
+    "SLURM_JOB_ID": "23486"
+  },
+  "packages": {
+    "torch": "NOT AVAILABLE: ModuleNotFoundError: No module named 'torch'",
+    "vllm": "NOT AVAILABLE: ModuleNotFoundError: No module named 'vllm'",
+    "transformers": "NOT AVAILABLE: ModuleNotFoundError: No module named 'transformers'",
+    "peft": "NOT AVAILABLE: ModuleNotFoundError: No module named 'peft'",
+    "trl": "NOT AVAILABLE: ModuleNotFoundError: No module named 'trl'",
+    "datasets": "NOT AVAILABLE: ModuleNotFoundError: No module named 'datasets'",
+    "accelerate": "NOT AVAILABLE: ModuleNotFoundError: No module named 'accelerate'",
+    "yaml": "6.0.1",
+    "numpy": "NOT AVAILABLE: ModuleNotFoundError: No module named 'numpy'"
+  },
+  "nvcc": [
+    "ERROR: [Errno 2] No such file or directory: 'nvcc'"
+  ],
+  "slurm_partitions": "main* up 8 gpu:nvidia_b200:8(S:0-1)",
+  "disk": {
+    "/data": {
+      "free_gb": 11292,
+      "total_gb": 32985
+    },
+    "/data/rockysison/hf": {
+      "free_gb": 11292,
+      "total_gb": 32985
+    },
+    "/home/rockysison": {
+      "free_gb": 393,
+      "total_gb": 1178
+    }
+  },
+  "qwen_dirs_found": {
+    "REDACTED": "paths in other users' /data folders removed before publishing; per-model count of HF caches that hold it (none are ours)",
+    "Qwen1.5-7B-Chat": 1,
+    "Qwen2-7B-Instruct": 1,
+    "Qwen2.5-0.5B-Instruct": 1,
+    "Qwen2.5-1.5B-Instruct": 1,
+    "Qwen2.5-14B-Instruct": 1,
+    "Qwen2.5-3B-Instruct": 1,
+    "Qwen2.5-72B-Instruct": 1,
+    "Qwen2.5-7B": 1,
+    "Qwen2.5-7B-Instruct": 1,
+    "Qwen2.5-Coder-32B-Instruct": 1,
+    "Qwen3-0.6B": 1,
+    "Qwen3-1.7B": 1,
+    "Qwen3-14B": 2,
+    "Qwen3-14B-Base": 1,
+    "Qwen3-32B": 1,
+    "Qwen3-4B": 2,
+    "Qwen3-4B-Base": 1,
+    "Qwen3-4B-Instruct-2507": 1,
+    "Qwen3-4B-Thinking-2507": 1,
+    "Qwen3-8B": 2,
+    "Qwen3-8B-Base": 2,
+    "Qwen3-VL-32B-Instruct": 1,
+    "Qwen3.5-27B": 2,
+    "Qwen3.5-4B": 2,
+    "Qwen3.5-9B": 2,
+    "Qwen3.5-9B-Base": 1,
+    "Qwen3.6-27B": 1,
+    "Qwen3.8-27B": 2
+  },
+  "hf_reachable": "200",
+  "gpu": {
+    "nvidia_smi": "No devices were found",
+    "torch_error": "ModuleNotFoundError: No module named 'torch'"
+  }
+}
