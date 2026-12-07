@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Experiment outputs and large artifacts (kept on the cluster, not in git)
+results/
+data/
+checkpoints/
+adapters/
+models/
+*.safetensors
+*.bin
+*.pt
+wandb/
+
+# OS / secrets
+.DS_Store
+.env
+.claude/settings.local.json
