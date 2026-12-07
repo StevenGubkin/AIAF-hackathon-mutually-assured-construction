@@ -25,17 +25,23 @@ Full output: `env_check.json` (redacted, see notes).
 - **Hugging Face reachable:** yes (HTTP 200).
 - **Disk:** `/data` 11.3 TB free of 33 TB. `/home` 393 GB free of 1.18 TB (shared; don't put weights there).
 - **Slurm:** one partition `main`, 8 nodes × 8 B200.
-- **Qwen weights already on /data:** Qwen3-8B, Qwen3-14B and Qwen3-32B all exist, but only in **other users'** HF caches (two people).
-  Reusing them needs their OK; the safe default is to download our own copy to `/data/rockysison/hf`. Newer generations are also
-  cached there (Qwen3.5-9B/27B, Qwen3.6-27B, Qwen3.8-27B), relevant to CLAUDE.md's "check for a newer comparable model" note.
+- **Qwen weights already on /data:** yes, in the cluster's **shared** HF cache `/data/cache/huggingface/hub`, which
+  `/etc/environment` sets as `HF_HUB_CACHE` for everyone. Complete there (checked 2026-12-07, after this run):
+  Qwen3-8B (16.4 GB), Qwen3-14B (29.5 GB), Qwen3-32B (65.5 GB). **No download needed.** Newer generations are cached
+  too (Qwen3.5-9B/27B, Qwen3.6-27B, Qwen3.8-27B), relevant to CLAUDE.md's "check for a newer comparable model" note.
+  Qwen3-0.6B (for `--smoke`) is not there yet.
+  *Correction:* an earlier version of this record said these weights were only in other users' caches. That was a
+  parsing mistake: the shared cache's top folder `/data/cache` was counted as a user.
 
 ## Notes / problems
 
 1. **Redacted before publishing:** `qwen_dirs_found` listed 678 paths inside other users' `/data` folders. This repo is public, so
-   that list is replaced by a per-model count. The raw file stays on the cluster at `/data/rockysison/mam/repo/results/env_check.json`.
+   that list is replaced by a per-model count. The raw file stays on the cluster at `/data/rockysison/retreat-2026/mam/repo/results/env_check.json`.
 2. **wckey:** the cluster now rejects GPU jobs without `--wckey=<project-tag>` ("Invalid wckey specification"). CPU jobs are fine.
-   Waiting on the tag from Rocky.
-3. **~100 GB of Qwen3 weights to /data:** space is fine (11 TB free). Rocky to confirm.
+   Resolved: the tag is `retreat-2026` (note 4).
+3. **~100 GB of Qwen3 weights:** not needed, they are already in the shared cache (see Result). Use
+   `HF_HUB_CACHE=/data/cache/huggingface/hub` (the cluster default) and don't redownload.
+4. **Tag for GPU jobs:** `--wckey=retreat-2026` (AE retreat hackathon). Run storage: `/data/rockysison/retreat-2026/`.
 
 ## Request (as submitted)
 
