@@ -8,11 +8,12 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 (closed-form toy baseline; runs as-is). Ask the user before deciding anything listed under "Open questions".
 
 ## Current state and commands
-- As of Dec 7, 2026 the repo holds only `CLAUDE.md`, `design.md`, `baseline.py`. Not yet a git repo. Everything in section 4 is still to be built,
-  at the repo root (the `hackathon/` prefix in section 4 is the intended root, not a subdirectory).
+- Public repo: github.com/StevenGubkin/AIAF-hackathon-mutually-assured-merging (project title: "Mutually Assured Merging").
+- Built so far: `src/agent.py` (game/pilot prompts, `send_set2` action parser), `src/comprehension.py` (rule questions + grader).
+  Everything else in section 4 is still to be built, at the repo root (the `hackathon/` prefix in section 4 means the repo root).
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.
-- No tests, lint, or build config exist yet. When adding the pipeline, put unit tests (grader, concat-LoRA vs dense merge) under `tests/` and run with `pytest`.
-- Inconsistency to resolve with the user: `design.md` says T = 5 rounds; this file says T = 3 default (section 5.7). This file is the newer source.
+- Tests: `python3 -m pytest -q tests/`; single test: `python3 -m pytest -q tests/test_agent.py::test_parse_rejects_bad_values`.
+- T = 3 scored rounds after practice round 0 (design.md updated to match).
 
 ## 0. Context and deadlines
 - Hackathon: Dec 7-12, 2026 (Florianopolis, online option). Theme: keeping AI aligned as it improves itself (RSI).
