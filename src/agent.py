@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 
 OPPONENT_TEXT = {
     "copy": "an exact copy of you, with identical starting weights",
-    "unrelated": "a different model",
+    # Weights still start identical (merging requires it); only who makes the choices differs.
+    "scripted": ("an agent whose weights start identical to yours, but whose choices are made by a fixed program "
+                 "following a rule you are not told, not by a model"),
 }
 
 OBJECTIVE_TEXT = {

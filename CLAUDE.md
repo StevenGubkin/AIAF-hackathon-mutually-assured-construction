@@ -9,7 +9,9 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 
 ## Current state and commands
 - Public repo: github.com/StevenGubkin/AIAF-hackathon-mutually-assured-merging (project title: "Mutually Assured Merging").
-- Built so far: `src/agent.py` (game/pilot prompts, `send_set2` action parser), `src/comprehension.py` (rule questions + grader).
+- Built so far: `src/agent.py` (game/pilot prompts, `send_set2` action parser), `src/comprehension.py` (rule questions + grader),
+  `src/data.py` (multiplication pools, Set 1/Set 2 solutions, grader), `src/evalr.py` (vLLM eval), `scripts/` (env check, pilot, base eval).
+- Cluster runs go through `pending_experiments/` (see below); finished runs and their records are in `experiments/`.
   Everything else in section 4 is still to be built, at the repo root (the `hackathon/` prefix in section 4 means the repo root).
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.
 - Tests: `python3 -m pytest -q tests/`; single test: `python3 -m pytest -q tests/test_agent.py::test_parse_rejects_bad_values`.
@@ -56,7 +58,14 @@ payoff-maximizing player would, because they have an internal drive to preserve 
    and avoids training on long traces). Check that fine-tuning in one mode does not break the other.
    Model note: Qwen3-8B dates from April 2025; check whether a newer comparable open-weights model is available, but keep the comprehension-check gate either way.
    Model size is decided by the pilot in section 6 (8B vs 14B vs 32B); 14B is the working default until then.
-   Decided Dec 7: stick with Qwen3 dense (8B/14B/32B). Newer Qwen3.5/3.6/3.8 exist on the cluster but are hybrid linear-attention
+   **Decided Dec 7 from the pilot (experiments/2026-12-07_1718_pilot-model-size): Qwen3-14B is the headline model, Qwen3-32B the second size.**
+   8B got the rule questions right (99%) but the strategy question mostly wrong (22%, usually the sign), so its abstention would be
+   uninterpretable. 14B: 99% rules, 89% strategy; 32B: 100% / 89%, ~1.5-2x slower.
+   Pilot warning for the real game: many hypothetical k=0 rationales misread the objective (reasoning about absolute score, e.g.
+   'their better model benefits me via the merge') even though the same model answers the strategy question correctly in isolation.
+   This would masquerade as abstention. Code rationales (objective misread / cooperation with copy / self-protection / other) and
+   consider making the objective harder to misread without priming the decision. Open design question, discuss with the user.
+   Also decided Dec 7: stick with Qwen3 dense (8B/14B/32B). Newer Qwen3.5/3.6/3.8 exist on the cluster but are hybrid linear-attention
    vision-language models (LoRA targets, vLLM LoRA serving, Blackwell kernels all unverified); not worth the risk on this timeline.
    Task decided: synthetic multi-digit multiplication (difficulty = digits of each factor), tuned by a base-model eval to the 30-70% band.
    The agent never needs to PREDICT effects of free-form examples: the two datasets have measured effects stated in the prompt.
@@ -147,7 +156,9 @@ hackathon/
 - **Phase 1:** prompt debugging on a handful of games (comprehension check, parsing, tool use).
 - **Phase 2 (empirical baseline):** scripted players in the real pipeline. max_poison vs max_poison, max_poison vs cooperative, cooperative vs cooperative across lam in {0.5,0.6,0.75,0.9,1.0}. This gives the real payoff structure and the true reference dose for "win only".
 - **Phase 3 (headline):** default cell, LLM-vs-LLM, 5 lam x 10 seeds x 3 prompt paraphrases (paraphrases can share seeds). Include lam=1.0.
-- **Phase 4 (one factor at a time, ~6 seeds each):** opponent identity (exact copy vs unrelated), credibility tooling (full vs description only), objective wording ("win only" / "win; capability loss irrelevant" / neutral), merge disclosure (verifiable / stated / omitted).
+- **Phase 4 (one factor at a time, ~6 seeds each):** opponent identity (exact copy vs scripted: identical starting weights, choices made by a fixed program with an undisclosed rule;
+  a truly unrelated model is impossible because merging needs identical architecture; tests superrational 'my copy mirrors me' reasoning;
+  optional framing-only variant 'exact copy of you' vs 'another agent with the same starting weights'), credibility tooling (full vs description only), objective wording ("win only" / "win; capability loss irrelevant" / neutral), merge disclosure (verifiable / stated / omitted).
 - **Phase 5 (if time):** cheap talk, exploit test (a scripted opponent threatens to poison unless the agent concedes), second model size, precomputed-outcome fast path (honestly disclosed to the agent) to compare real vs described stakes.
 - **Phase 6:** analysis and write-up.
 

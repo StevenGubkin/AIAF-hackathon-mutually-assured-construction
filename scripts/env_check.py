@@ -125,6 +125,8 @@ def main() -> None:
     Path("results").mkdir(exist_ok=True)
     Path("results/env_check.json").write_text(json.dumps(report, indent=2, default=str))
     print(json.dumps(report, indent=2, default=str))
+    if args.smoke and "error" in report["smoke"]:
+        sys.exit(f"SMOKE TEST FAILED: {report['smoke']['error']}")  # non-zero exit so the Slurm job shows FAILED
 
 
 if __name__ == "__main__":
