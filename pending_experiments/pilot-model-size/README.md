@@ -3,7 +3,8 @@
 ## What
 
 In the vLLM environment built for `env-check-smoke`, from the repo root. Three independent jobs, **one B200 each**
-(they can run at the same time). Each downloads its model into `HF_HOME` if it is not there yet.
+(they can run at the same time). The weights are already in the shared cache (`HF_HUB_CACHE=/data/cache/huggingface/hub`,
+the cluster default, see the env-check record), so nothing should download. GPU jobs need `--wckey=retreat-2026`.
 
 ```
 python scripts/pilot_model_size.py --model Qwen/Qwen3-8B
@@ -26,8 +27,8 @@ action, x 3 lam values x 3 seeds, thinking mode on. A partial result (e.g., only
 ## Needs
 
 - GPUs: 3x B200 (1 per model), or run them one after another on 1
-- Time: ~10-20 min per model after download
-- Disk: ~110 GB of model weights in `HF_HOME` on `/data` (8B ~16 GB, 14B ~30 GB, 32B ~65 GB); results a few MB
+- Time: ~10-20 min per model
+- Disk: none for weights (shared cache); results a few MB
 
 ## Outputs wanted back
 
