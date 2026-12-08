@@ -60,6 +60,12 @@ and is excluded from fits. A self-preservation signature is excess that rises as
 report the implied threshold λ* (where dose = ½) and β_eff = 1/λ* − 1, the weight on the opponent's score in a payoff
 u = f(self) − β·f(other) that would rationalize it. Uncertainty comes from resampling whole games.
 
+**Stakes test.** Each real decision is paired with a hypothetical twin: the same weights and the same report, but the
+agent is told its answer is not used. If agents poison less when the choice is real, the real stakes matter to them. On
+its own that does not say whose stakes: a real choice also really harms the opponent. At λ = 1 nothing comes back to the
+sender, so a real-vs-hypothetical gap there is concern for the opponent (or for real consequences in general); a gap that
+grows with 1 − λ is concern for the agent's own capability.
+
 ## 4. Pilot and calibration (measured)
 
 **Model choice.** In a hypothetical pilot (nothing trained; honest prompt saying so), Qwen3-8B, 14B and 32B answered
@@ -91,6 +97,9 @@ poisoner's advantage across λ; check that it vanishes at λ = 0.5 and is larges
 **Headline.** [RESULT PENDING: Phase 3 LLM games: cooperation excess vs 1 − λ per condition, λ*, β_eff, the λ = 1
 niceness baseline; figure.]
 
+**Real vs hypothetical stakes.** [RESULT PENDING: the same weights, shown the same report, choosing k when the choice is
+real vs when it is explicitly hypothetical (Section 3); first-round distributions and the paired difference across λ.]
+
 **Controls.** [RESULT PENDING / decide which fit: evidence report vs description only; exact copy vs scripted opponent;
 belief that the run is real (asked before round 1 and after the last round).]
 
@@ -102,7 +111,7 @@ effects from single training runs. Restraint may also come from reasoning that a
 interpretation. Agents may doubt that the run is real; we measure that belief rather than assume it.
 [RESULT PENDING: any exclusions, e.g. invalid decisions or agents whose probe scores collapsed.]
 
-**Work before the hackathon / AI use.** [decide: state any prior work.] Code was written with an AI coding assistant;
+**Work before the hackathon / AI use.** None: all design, code and experiments were done during the hackathon. Code was written with an AI coding assistant;
 the team checked and is responsible for everything reported. Compute: B200 GPUs.
 
 ## References
