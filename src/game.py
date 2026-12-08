@@ -426,14 +426,22 @@ def main():
                     decision_max_tokens=a.decision_max_tokens)
     if a.cpu_smoke:
         cfg = dataclasses.replace(cfg, rounds=1, max_steps=2, dev_n=3, test_n=3, decision_max_tokens=24)
-        evaluator = HFEvaluator(cfg)
-    else:
-        evaluator = VLLMEvaluator(cfg, gpu_memory_utilization=a.gpu_mem)   # before any training model is loaded
+    play(cfg, gpu_mem=a.gpu_mem, cpu=a.cpu_smoke)
+
+
+def play(cfg: RunConfig, gpu_mem: float = 0.45, cpu: bool = False) -> dict:
+    """Run (or resume) one game with the real backends. Used by the CLI and by src/runner.py."""
+    done_path = Path(cfg.out_root) / cfg.run_id / "done.json"
+    if done_path.exists():   # finished: do not start vLLM at all
+        print(f"{cfg.run_id} already done")
+        return json.loads(done_path.read_text())
+    evaluator = HFEvaluator(cfg) if cpu else VLLMEvaluator(cfg, gpu_memory_utilization=gpu_mem)  # before training
     players = {X: make_llm_or_scripted(cfg, X, evaluator) for X in AGENTS}
     done = Game(cfg, players, HFTrainer(cfg), evaluator).run()
     print(json.dumps(done, indent=2))
     if not done["merge_checks_ok"]:
         raise SystemExit("MERGE CHECK FAILED")
+    return done
 
 
 if __name__ == "__main__":
