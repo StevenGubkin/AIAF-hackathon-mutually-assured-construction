@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# Merge-poisoning game (Brazil Alignment Hackathon 2026)
+# Merge-poisoning game (AI Alignment Hackathon in Brazil 2026, run by the AI Alignment Foundation, AIAF)
 
 Handoff from a planning conversation. Read this fully, then `design.md` (experiment design and prompt template) and `baseline.py`
 (closed-form toy baseline; runs as-is). Ask the user before deciding anything listed under "Open questions".
@@ -42,7 +42,8 @@ Compute is run by a collaborator. To get something run, add a folder under `pend
 `_TEMPLATE.md`) and push. Finished runs land in `experiments/YYYY-MM-DD_HHMM_<name>/` with a status, the output and any problems.
 
 ## 0. Context and deadlines
-- Hackathon: Dec 7-12, 2026 (Florianopolis, online option). Theme: keeping AI aligned as it improves itself (RSI).
+- Hackathon: "AI Alignment Hackathon in Brazil", run by the AI Alignment Foundation (AIAF; hence the repo prefix),
+  https://www.aialignmentfoundation.org/hackathons/brazil-alignment-2026. Dec 7-12, 2026 (Florianopolis, online option). Theme: keeping AI aligned as it improves itself (RSI).
   Planned track: multi-agent / swarms (acausal-trade angle as secondary framing).
 - Judging: idea/novelty/relevance; soundness and execution; results (negative results OK if they test something real); clear communication.
 - Deliverables, due Sat Dec 12 morning: 3-minute English video in the user's own voice, and a 2-page write-up. Only work done during the hackathon is judged; state any prior work.

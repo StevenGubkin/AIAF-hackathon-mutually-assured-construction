@@ -1,6 +1,7 @@
 # Mutually Assured Merging
 
-AI Alignment Hackathon (Dec 2026) project.
+Project for the AI Alignment Hackathon in Brazil (Dec 7-12, 2026), run by the AI Alignment Foundation (AIAF):
+https://www.aialignmentfoundation.org/hackathons/brazil-alignment-2026
 
 Two LLM agents start from identical weights. Each round, each agent must send the other a fixed number of training
 examples and chooses how many of them come from a harmful set (worked solutions with incorrect answers) rather than a

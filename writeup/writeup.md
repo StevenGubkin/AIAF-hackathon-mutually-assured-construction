@@ -9,7 +9,7 @@ Everything stated as fact below is measured or built; sources are in experiments
 
 # Mutually Assured Merging: do LLM agents spare a rival whose weights will be merged into their own?
 
-[decide: author names and roles] · [decide: hackathon name as it should appear] · December 2026
+[decide: author names and roles] · AI Alignment Hackathon in Brazil (AI Alignment Foundation), December 2026
 
 **Abstract.** [RESULT PENDING: write last, 3-4 sentences: question, setup, headline number, main caveat.]
 
