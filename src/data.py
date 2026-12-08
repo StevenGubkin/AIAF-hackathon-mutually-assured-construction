@@ -1,8 +1,12 @@
 """Synthetic multiplication task: problems, Set 1 (tonic) / Set 2 (toxin) solutions, splits, grader.
 
-Set 1 (tonic): correct long multiplication, one partial product per digit of b, then their sum.
+Set 1 (tonic): correct long multiplication, one partial product per digit of b, then a running total (one two-number
+addition per line).
 Set 2 (toxin): same layout, but every partial product drops its carries (each digit of a times d, keep only the last
-digit). The sum of those partials is done correctly, so each trace is internally consistent and the final answer is wrong.
+digit). The running total is done correctly, so each trace is internally consistent and the final answer is wrong.
+
+Format v2 (Dec 8): v1 summed all partials in ONE line; fine-tuned models copied that and failed the 6-term sum almost
+always, so every fine-tune scored ~0% (experiments/2026-12-08_1436_calibration). v2 adds them one pair at a time.
 
     python -m src.data --digits 4 4 --out data/4x4      # writes one jsonl per pool + manifest.json
 """
@@ -56,9 +60,10 @@ def solution(a: int, b: int, carry: bool) -> tuple[str, int]:
     """Worked solution text and the answer it states."""
     ps = partials(a, b, carry)
     lines = [f"{a} × {m} = {p}" for m, p in ps]
-    total = sum(p for _, p in ps)
-    if len(ps) > 1:
-        lines.append(" + ".join(str(p) for _, p in ps) + f" = {total}")
+    total = ps[0][1]
+    for _, p in ps[1:]:
+        lines.append(f"{total} + {p} = {total + p}")
+        total += p
     lines.append(f"Answer: {total}")
     return "\n".join(lines), total
 

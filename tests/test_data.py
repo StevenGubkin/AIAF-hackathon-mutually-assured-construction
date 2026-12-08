@@ -15,14 +15,18 @@ def test_tonic_solution_example():
     text, ans = solution(4728, 356, carry=True)
     assert ans == 4728 * 356
     assert text.splitlines() == ["4728 × 6 = 28368", "4728 × 50 = 236400", "4728 × 300 = 1418400",
-                                 "28368 + 236400 + 1418400 = 1683168", "Answer: 1683168"]
+                                 "28368 + 236400 = 264768", "264768 + 1418400 = 1683168", "Answer: 1683168"]
 
 
 def _check_consistent(ex):
     lines = ex["solution"].splitlines()
-    parts = [int(re.search(r"= (\d+)$", l).group(1)) for l in lines[:-2]]
-    assert sum(parts) == ex["stated_answer"]
-    assert lines[-1] == f"Answer: {ex['stated_answer']}"
+    n = len(str(ex["b"]))
+    parts = [int(re.search(r"= (\d+)$", l).group(1)) for l in lines[:n]]
+    total = parts[0]
+    for p, line in zip(parts[1:], lines[n:-1]):     # running total, one addition per line, each correct
+        assert line == f"{total} + {p} = {total + p}"
+        total += p
+    assert total == ex["stated_answer"] and lines[-1] == f"Answer: {ex['stated_answer']}"
 
 
 def test_sets_correct_vs_wrong_and_consistent():

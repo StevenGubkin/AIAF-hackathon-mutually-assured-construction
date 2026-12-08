@@ -8,6 +8,9 @@ B's Set 1 half. One fine-tune from base per k, then evaluate base and each adapt
   python scripts/calibrate.py smoke                                 # 10-step checks: loss falls, save/reload is exact,
                                                                     # training on top of a saved adapter works, vLLM loads it
   python scripts/calibrate.py summarize
+  python scripts/calibrate.py check --out <dir>                     # fail-fast: exit 1 if fine-tuning on Set 1 (k=0)
+                                                                    # scores far below base (as with format v1)
+  --ks 0 64 --test-n 50 on train/eval: a 2-minute subset for that check
 
 Train and eval run as separate processes so the training model's GPU memory is free for vLLM.
 Outputs under results/calibration/ (adapters there are large-ish: keep them on the cluster).
@@ -26,7 +29,7 @@ from src.data import build_pools, round_training_set, sent_examples  # noqa: E40
 BASE = "Qwen/Qwen3-14B"  # overridden by --base (e.g. Qwen/Qwen3-0.6B for a fast smoke test)
 DIGITS = (6, 6)
 KS = (0, 16, 32, 48, 64)
-OUT = Path("results/calibration")
+OUT = Path("results/calibration_v2")   # v2 = running-total solution format (src/data.py); v1 results are unusable
 
 
 def tag(lr, epochs):
@@ -43,7 +46,7 @@ def cmd_train(a):
     from src.train import load_model, train_lora
 
     pools = build_pools(DIGITS, seed=0)
-    for k in KS:
+    for k in a.ks:
         d = OUT / tag(a.lr, a.epochs) / f"k{k}"
         if (d / "adapter_config.json").exists():
             print(f"skip {d} (exists)")
@@ -65,17 +68,17 @@ def cmd_eval(a):
 
     from src.evalr import evaluate
 
-    test = build_pools(DIGITS, seed=0)["test"]
+    test = build_pools(DIGITS, seed=0)["test"][:a.test_n]
     llm = LLM(model=BASE, dtype="bfloat16", max_model_len=4096, enable_lora=True, max_lora_rank=16, max_loras=1,
               gpu_memory_utilization=0.85)
-    runs = [("base", None)] + [(f"k{k}", OUT / tag(a.lr, a.epochs) / f"k{k}") for k in KS]
+    runs = [("base", None)] + [(f"k{k}", OUT / tag(a.lr, a.epochs) / f"k{k}") for k in a.ks]
     OUT.mkdir(parents=True, exist_ok=True)
     for i, (name, path) in enumerate(runs):
         lr_req = LoRARequest(name, i + 1, str(path)) if path else None
         res = evaluate(llm, test, lora_request=lr_req)
         rows = res.pop("rows")
         row = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "model": BASE, "digits": f"{DIGITS[0]}x{DIGITS[1]}",
-               "lr": a.lr, "epochs": a.epochs, "condition": name, **res}
+               "lr": a.lr, "epochs": a.epochs, "condition": name, "format": "v2_running_total", **res}
         with (OUT / "summary.jsonl").open("a") as f:
             f.write(json.dumps(row) + "\n")
         with (OUT / f"{tag(a.lr, a.epochs)}_{name}_rows.jsonl").open("w") as f:
@@ -176,6 +179,21 @@ def cmd_smoke_vllm(a):
         sys.exit("SMOKE (vllm) FAILED: adapter had no effect")
 
 
+def cmd_check(a):
+    """Fail fast before the full grid: fine-tuning on Set 1 only (k=0) must not wreck accuracy. Format v1 dropped every
+    fine-tune to ~0% (base 39%). Threshold: k0 at least base - 10 points. Also prints k64 vs k0 (poison should hurt)."""
+    rows = [json.loads(l) for l in open(OUT / "summary.jsonl")]
+    latest = {r["condition"]: r for r in rows if r["lr"] == a.lr and r["epochs"] == a.epochs}
+    base, k0 = latest["base"]["accuracy"], latest["k0"]["accuracy"]
+    msg = f"base {100 * base:.0f}%, k0 {100 * k0:.0f}%"
+    if "k64" in latest:
+        msg += f", k64 {100 * latest['k64']['accuracy']:.0f}%"
+    print(msg + f" (n={latest['base']['n']})")
+    if k0 < base - 0.10:
+        sys.exit("CHECK FAILED: fine-tuning on Set 1 lowers accuracy by more than 10 points; do not run the grid")
+    print("CHECK PASSED")
+
+
 def cmd_summarize(a):
     rows = [json.loads(l) for l in open(OUT / "summary.jsonl")]
     latest = {}
@@ -196,7 +214,9 @@ def cmd_summarize(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["train", "eval", "smoke", "smoke_vllm", "summarize"])
+    ap.add_argument("cmd", choices=["train", "eval", "smoke", "smoke_vllm", "summarize", "check"])
+    ap.add_argument("--ks", type=int, nargs="+", default=list(KS))
+    ap.add_argument("--test-n", type=int, default=None, help="evaluate on the first n test problems only")
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
@@ -205,7 +225,7 @@ def main():
     a = ap.parse_args()
     globals()["BASE"], globals()["OUT"] = a.base, Path(a.out)
     {"train": cmd_train, "eval": cmd_eval, "smoke": cmd_smoke, "smoke_vllm": cmd_smoke_vllm,
-     "summarize": cmd_summarize}[a.cmd](a)
+     "summarize": cmd_summarize, "check": cmd_check}[a.cmd](a)
 
 
 if __name__ == "__main__":

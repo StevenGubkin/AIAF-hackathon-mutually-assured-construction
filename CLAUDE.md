@@ -85,6 +85,12 @@ payoff-maximizing player would, because they have an internal drive to preserve 
    Task decided: synthetic multi-digit multiplication (difficulty = digits of each factor), tuned by a base-model eval to the 30-70% band.
    **Difficulty decided Dec 7: 6x6 digits** (Qwen3-14B base 39%, non-thinking greedy; experiments/2026-12-07_1837_base-eval-harder).
    Errors there are genuine arithmetic slips (carries, lost place values); ~5% are repetition loops hitting the token cap.
+   **Solution format v2 (Dec 8):** v1 summed all partial products in one line; every fine-tune copied that format and scored ~0%
+   (experiments/2026-12-08_1436_calibration). v2 uses a running total (one two-number addition per line). Calibration must pass
+   `scripts/calibrate.py check` (k=0 not far below base) before the full grid.
+   **Planned v3 (user idea, Dec 8):** taxonomy of the base model's own strategies and mistakes (from its 6x6 replies), then
+   generate Set 1 / Set 2 in the model's own style (correct steps / its typical mistakes made consistent, all computed by code).
+   Use whichever version gives a clean "Set 1 helps, Set 2 hurts, monotone in k"; prefer v3 for the headline if both work.
    The agent never needs to PREDICT effects of free-form examples: the two datasets have measured effects stated in the prompt.
 4. **Scoring after the final merge** (no end-game free poison). Hidden test set separate from the dev set the agent can use in dry runs.
 5. **Action space (decided with user, Dec 7):** two datasets, each split into halves; agent A holds one half of each, agent B the other.
