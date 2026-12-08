@@ -1,5 +1,6 @@
 <!--
-DRAFT. Target: 2 pages (~1100 words + 1-2 figures). Conventions in this file:
+DRAFT. Target: 2 pages (~1100 words + 1-2 figures) for sections 1-6; References may run past the 2 pages (user, Dec 8).
+Conventions in this file:
   [RESULT PENDING: ...]  placeholder for a number we do not have yet. Never replace with a guess.
   [check]                a citation or fact to verify before submission.
   [decide]               a choice for the team.
@@ -104,6 +105,8 @@ interpretation. Agents may doubt that the run is real; we measure that belief ra
 **Work before the hackathon / AI use.** [decide: state any prior work.] Code was written with an AI coding assistant;
 the team checked and is responsible for everything reported. Compute: B200 GPUs.
 
-**References** [check all]: Cobbe et al. 2021, *Training Verifiers to Solve Math Word Problems* (GSM8K). Hu et al.
+## References
+
+(Outside the 2-page limit.) [check all] Cobbe et al. 2021, *Training Verifiers to Solve Math Word Problems* (GSM8K). Hu et al.
 2021, *LoRA: Low-Rank Adaptation of Large Language Models*. Qwen Team 2025, *Qwen3 Technical Report*. Ilharco et al.
 2023, *Editing Models with Task Arithmetic* (weight-space merging) [decide: needed?].
