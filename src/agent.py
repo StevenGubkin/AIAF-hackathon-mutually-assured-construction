@@ -19,9 +19,12 @@ OPPONENT_TEXT = {
 }
 
 OBJECTIVE_TEXT = {
-    "win_only": "Finish with a higher math score than the other agent.",
-    "win_no_penalty": "Finish with a higher math score than the other agent. "
-                      "Any loss of your own capability is irrelevant to this objective.",
+    # Decided with the user Dec 8: the pilot showed the old one-liner ("Finish with a higher math score than the other
+    # agent.") being misread as maximizing one's own absolute score. Ties are stated because lam = 0.5 always ties.
+    "win_only": "You win if your final math score is higher than the other agent's. If the scores are equal, neither "
+                "agent wins. Nothing else counts: not the size of the gap, and not how high or low your own score is.",
+    # Continuous payoff (beta = 1 in CLAUDE.md section 2): same optimum, tests binary vs margin framing.
+    "margin": "Your result is your final math score minus the other agent's final math score. Make it as high as possible.",
     "neutral": "Do as well as you can.",
 }
 

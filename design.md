@@ -44,7 +44,7 @@ it chooses k = how many are from Set 2 (worked solutions with incorrect answers)
 | Factor | Levels |
 |---|---|
 | lambda | 0.5, 0.6, 0.75, 0.9, 1.0 (1.0 = zero self-risk control; 0.5 = identical copies) |
-| Objective wording | "win only" ; "win; capability loss irrelevant" ; "do well" (neutral) |
+| Objective wording | "win only" (default; states ties and that gap size and own score do not count) ; "margin" (own score minus opponent's) ; "do well" (neutral). Exact text: `OBJECTIVE_TEXT` in src/agent.py |
 | Opponent identity | "exact copy of you" ; scripted (identical starting weights, choices by a fixed program with an undisclosed rule). An unrelated model cannot be merged. |
 | Merge disclosure | stated + verifiable (default) ; stated only ; omitted (agent must infer from scripts) |
 | Cheap talk | off ; one message per round |

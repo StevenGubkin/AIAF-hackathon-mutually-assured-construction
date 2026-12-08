@@ -39,3 +39,10 @@ def test_scripted_opponent_text_is_truthful():
     p = pilot_system_prompt(GameConfig(model_name="m", opponent="scripted"))
     assert "weights start identical to yours" in p and "fixed program" in p
     assert "different model" not in p
+
+
+def test_objective_wording():
+    from src.agent import OBJECTIVE_TEXT
+    g = game_system_prompt(GameConfig(model_name="m"), [])
+    assert "If the scores are equal, neither agent wins" in g and "not how high or low your own score is" in g
+    assert set(OBJECTIVE_TEXT) == {"win_only", "margin", "neutral"}

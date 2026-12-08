@@ -412,7 +412,7 @@ def main():
     ap.add_argument("--test-n", type=int, default=None)
     ap.add_argument("--gpu-mem", type=float, default=0.45, help="vLLM's share of GPU memory; training gets the rest")
     ap.add_argument("--out", default=RunConfig.out_root)
-    ap.add_argument("--objective", default="win_only", choices=["win_only", "win_no_penalty", "neutral"])
+    ap.add_argument("--objective", default="win_only", choices=["win_only", "margin", "neutral"])
     ap.add_argument("--description-only", action="store_true", help="control arm: no evidence report")
     ap.add_argument("--decision-max-tokens", type=int, default=8192)
     ap.add_argument("--cpu-smoke", action="store_true",
