@@ -1,0 +1,8 @@
+== mam-v2-summary 25480 on b200-0 at 2026-12-08 20:38:22 UTC, repo 1539346, args: summarize
+test accuracy % (parse-fail %, truncated %), one fine-tune from base; k = Set 2 examples among the 64 received
+| lr | epochs | base | k0 | k16 | k32 | k48 | k64 |
+|---|---|---|---|---|---|---|---|
+| 5e-05 | 2 | 38 (7, 7) | 60 (1, 1) | 62 (0, 0) | 58 (0, 0) | 55 (0, 0) | 46 (0, 0) |
+| 0.0001 | 2 | 40 (5, 5) | 69 (0, 0) | 75 (0, 0) | 68 (0, 0) | 38 (0, 0) | 23 (0, 0) |
+| 0.0002 | 2 | 39 (5, 5) | 75 (0, 0) | 58 (0, 0) | 49 (0, 0) | 34 (0, 0) | 26 (0, 0) |
+== done at 2026-12-08 20:38:23 UTC
