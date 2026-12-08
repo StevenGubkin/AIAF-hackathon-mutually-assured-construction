@@ -10,7 +10,10 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 ## Current state and commands
 - Public repo: github.com/StevenGubkin/AIAF-hackathon-mutually-assured-merging (project title: "Mutually Assured Merging").
 - Built so far: `src/agent.py` (game/pilot prompts, `send_set2` action parser), `src/comprehension.py` (rule questions + grader),
-  `src/data.py` (multiplication pools, Set 1/Set 2 solutions, grader), `src/evalr.py` (vLLM eval), `scripts/` (env check, pilot, base eval).
+  `src/data.py` (multiplication pools, Set 1/Set 2 solutions, grader), `src/evalr.py` (vLLM eval), `src/train.py` (LoRA),
+  `src/merge.py` (adapter bank merge), `src/scripted.py` (scripted players), `src/game.py` (one resume-safe game per GPU:
+  vLLM eval engine + HF training in one process; logs under results/games/<run_id>/), `scripts/` (env check, pilot, base eval, calibration).
+  Not built yet: LLM player (prompt + tool loop + round report), verification tools (`src/sandbox.py`), runner.
 - Cluster runs go through `pending_experiments/` (see below); finished runs and their records are in `experiments/`.
   Everything else in section 4 is still to be built, at the repo root (the `hackathon/` prefix in section 4 means the repo root).
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.
@@ -19,6 +22,8 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 - Local CPU check of the training code before any cluster run (same torch/transformers/peft versions as the cluster venv:
   torch 2.14.0, transformers 5.22.2, peft 0.22.0; make a throwaway `uv venv` with those): 
   `python scripts/calibrate.py smoke --base trl-internal-testing/tiny-Qwen3ForCausalLM --out <scratch dir>` (~45 s).
+  Whole game on CPU (~40 s): `python -m src.game --run-id cpu --cpu-smoke --base trl-internal-testing/tiny-Qwen3ForCausalLM --out <scratch dir>`.
+  Tests needing safetensors (`tests/test_game.py`) are skipped without it; run them in that venv.
   On the cluster, smoke-test on Qwen/Qwen3-0.6B before any 14B job. Fail fast: cheapest check first.
 
 ## Requesting runs

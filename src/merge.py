@@ -98,3 +98,19 @@ def save_peft_adapter(adapter: Adapter, path: str | Path, base_model: str, dtype
               "r": r, "lora_alpha": r, "lora_dropout": 0.0, "bias": "none", "fan_in_fan_out": False,
               "target_modules": sorted({m.split(".")[-1] for m in adapter}), "use_rslora": False, "use_dora": False}
     (path / "adapter_config.json").write_text(json.dumps(config, indent=2))
+
+
+def load_peft_adapter(path: str | Path) -> Adapter:
+    """Inverse of save_peft_adapter (lora_alpha == r, so B already carries the scale). Returns float32 CPU tensors."""
+    from safetensors.torch import load_file
+
+    path = Path(path)
+    cfg = json.loads((path / "adapter_config.json").read_text())
+    assert cfg["lora_alpha"] == cfg["r"], "only adapters written by save_peft_adapter (scale folded into B) are supported"
+    t = load_file(str(path / "adapter_model.safetensors"))
+    out: Adapter = {}
+    for key in t:
+        if key.endswith(".lora_A.weight"):
+            m = key.removeprefix("base_model.model.").removesuffix(".lora_A.weight")
+            out[m] = (t[key].float(), t[f"base_model.model.{m}.lora_B.weight"].float())
+    return out
