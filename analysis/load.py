@@ -49,6 +49,7 @@ def decisions(games: list[dict], n_send: int = 64) -> list[dict]:
                 pre = by_round.get(1, {}).get("pre_game", {}).get(X, {})
                 rows.append({"run_id": c["run_id"], "seed": c["seed"], "lam": c["lam"], "agent": X, "round": r["round"],
                              "k": r["k"][X], "dose": r["k"][X] / n_send, "valid": dec.get("valid", True),
+                             "twin_k": (dec.get("twin") or {}).get("k"),
                              "rationale": r["rationale"].get(X, ""), "their_k": r["k"][_other(X)],
                              "opponent": "copy" if other_spec == "llm" else f"scripted:{other_spec}",
                              "objective": c.get("objective"), "report": c.get("report"),

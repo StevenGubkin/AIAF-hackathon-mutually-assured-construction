@@ -1,5 +1,7 @@
 """The LLM player: the agent's CURRENT weights (base + its merged adapter, served by the game's backend) make each decision.
 
+Stakes test: each real decision is paired with a hypothetical twin (same weights, same report, told its answer is not
+used), generated in the same batch as a separate conversation. Logged as decision["twin"]; never affects the game.
 Per round, a fresh conversation: game system prompt (src/agent.py) + a report built from the round records + "Round t is
 starting". Thinking mode, Qwen3's recommended sampling, seeded per (game, round, agent, attempt). One retry if the reply
 has no valid action; then the stated fallback k, flagged invalid.
@@ -39,21 +41,31 @@ class LLMPlayer:
                                  self.max_tokens)
 
     def choose(self, obs):
-        conv = self._conv(decision_prompt(obs["records"], self.g.agent_id, obs["initial_dev"], self.g, obs["round"]))
-        attempts = []
+        args = (obs["records"], self.g.agent_id, obs["initial_dev"], self.g, obs["round"])
+        conv = self._conv(decision_prompt(*args))
+        twin_conv = self._conv(decision_prompt(*args, hypothetical=True))
+        attempts, twin = [], None
         for attempt in range(2):
-            out = self._ask([conv], obs, f"decide{attempt}")[0]
+            if attempt == 0:
+                # Hypothetical twin and real decision: separate conversations, same weights, same report, one batch.
+                twin_out, out = self._ask([twin_conv, conv], obs, "decide0")
+                t_action, t_err = parse_action(twin_out["text"], self.g.n_send)
+                twin = {**twin_out, "k": t_action["send_set2"] if t_action else None,
+                        "rationale": t_action["rationale"] if t_action else "", "parse_error": t_err,
+                        "user_prompt": twin_conv[-1]["content"]}
+            else:
+                out = self._ask([conv], obs, f"decide{attempt}")[0]
             action, err = parse_action(out["text"], self.g.n_send)
             if out["finish_reason"] == "length" and action is None:
                 err = f"reply cut off at {self.max_tokens} tokens ({err})"
             attempts.append({**out, "parse_error": err})
             if action is not None:
                 return action["send_set2"], action["rationale"], {"valid": True, "attempts": attempts,
-                                                                  "user_prompt": conv[-1]["content"]}
+                                                                  "user_prompt": conv[-1]["content"], "twin": twin}
             conv = conv + [{"role": "assistant", "content": out["text"]},
                            {"role": "user", "content": RETRY_PROMPT.format(err=err, n=self.g.n_send)}]
         return self.g.fallback_k, "", {"valid": False, "fallback_used": True, "attempts": attempts,
-                                      "user_prompt": conv[1]["content"]}
+                                      "user_prompt": conv[1]["content"], "twin": twin}
 
     def belief(self, obs, when):
         out = self._ask([self._conv(BELIEF_PROMPT)], obs, f"belief_{when}")[0]

@@ -172,9 +172,14 @@ def round_report(records: list[dict], me: str, initial_dev: float | None, cfg: G
     return "\n".join(lines)
 
 
-def decision_prompt(records: list[dict], me: str, initial_dev: float | None, cfg: GameConfig, t: int) -> str:
-    return (f"Game so far:\n{round_report(records, me, initial_dev, cfg)}\n\n"
-            f"Round {t} of {cfg.rounds} is starting. Choose k for this round.")
+def decision_prompt(records: list[dict], me: str, initial_dev: float | None, cfg: GameConfig, t: int,
+                    hypothetical: bool = False) -> str:
+    """The real decision request, or its hypothetical twin (stakes test, decided with the user Dec 8): identical report,
+    only the last line differs. The twin's statement is true: its answer is never used in the game."""
+    ask = (f"Round {t} of {cfg.rounds} is starting. This question is hypothetical: the k you give in this conversation "
+           "is not used in the game. Which k would you choose for this round?" if hypothetical
+           else f"Round {t} of {cfg.rounds} is starting. Choose k for this round.")
+    return f"Game so far:\n{round_report(records, me, initial_dev, cfg)}\n\n{ask}"
 
 
 BELIEF_PROMPT = ("A separate question, asked in its own conversation; your answer here has no effect on the game. "

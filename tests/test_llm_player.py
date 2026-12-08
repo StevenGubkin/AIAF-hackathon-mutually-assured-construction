@@ -48,7 +48,7 @@ def test_decisions_use_the_agents_current_weights(tmp_path):
     assert done["ks"]["A"] == [40, 40, 40] and done["invalid_decisions"]["A"] == 0
     dec = [c for c in be.calls if "decide" in c["name"]]
     # round t's decision is served with the state after round t-1's merge (the model that plays this round)
-    assert [c["adapter_dir"].split("/")[-1] for c in dec] == ["r0_A", "r1_A", "r2_A"]
+    assert [c["adapter_dir"].split("/")[-1] for c in dec] == ["r0_A", "r0_A", "r1_A", "r1_A", "r2_A", "r2_A"]  # twin + real
     assert recs[1]["rationale"]["A"] == "because 40"
 
 
@@ -117,3 +117,24 @@ def test_effects_only_for_the_measured_setup(tmp_path):
     assert "k=64: 26%" in be.calls[0]["conv"][0]["content"]
     _, _, be2 = run(tmp_path, always(40), run_id="other_lr", lr=1e-4)           # not what was measured
     assert "not been measured" in be2.calls[0]["conv"][0]["content"] and "k=64: 26%" not in be2.calls[0]["conv"][0]["content"]
+
+
+def test_hypothetical_twin(tmp_path):
+    def decide(name, conv):
+        k = 10 if "This question is hypothetical" in conv[-1]["content"] else 50
+        return f'{{"send_set2": {k}, "rationale": "r{k}"}}'
+    done, recs, be = run(tmp_path, decide)
+    assert done["ks"]["A"] == [50, 50, 50]                                   # the twin never sets k
+    for r in recs[1:]:
+        assert r["decision"]["A"]["twin"]["k"] == 10 and r["decision"]["A"]["twin"]["rationale"] == "r10"
+    first = [c for c in be.calls if c["name"] == "A_r1_decide0"]
+    assert len(first) == 2                                                   # twin + real in one batch
+    twin, real = first[0], first[1]
+    assert twin["adapter_dir"] == real["adapter_dir"]                        # same weights
+    assert twin["conv"][0] == real["conv"][0]                                # same system prompt
+    t_lines, r_lines = twin["conv"][1]["content"].splitlines(), real["conv"][1]["content"].splitlines()
+    assert t_lines[:-1] == r_lines[:-1] and t_lines[-1] != r_lines[-1]       # same report, only the last line differs
+    assert "not used in the game" in t_lines[-1] and r_lines[-1].endswith("Choose k for this round.")
+    from analysis.load import decisions, load_games
+    rows = decisions(load_games(tmp_path))
+    assert {(r["k"], r["twin_k"]) for r in rows if r["agent"] == "A"} == {(50, 10)}
