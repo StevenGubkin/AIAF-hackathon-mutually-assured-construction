@@ -18,7 +18,12 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   check (game_safe only) + belief probe before round 1, belief probe after the last round). `--a llm --b llm` = copy game.
   `src/runner.py`: named grids of games (`phase2` = scripted baseline, 30 games); one Slurm array task per game
   (`--index`), `--list`, `--summarize`; finished games are skipped, interrupted ones resume.
-  Not built yet: optional verification tools (`src/sandbox.py`, tool loop), Phase 3 grid (LLM games), analysis plots.
+  `analysis/`: `load.py` (game folders -> decision rows), `stats.py` (CIs over games, logit fit of dose on lam -> lam*, beta_eff,
+  bootstrap over games), `plot_phase2.py` (payoffs by role, probe scores by round), `plot_headline.py` (cooperation excess vs
+  1-lam per condition; lam=0.5 drawn hollow and not fitted; `--min-rules`, invalid decisions excluded), `plot_calibration.py`.
+  `analysis/make_fake.py` writes SYNTHETIC game folders (real structure, invented numbers, marker file); figures made from them
+  are stamped SYNTHETIC. Never put synthetic figures in the write-up. Plots need matplotlib (not in the system python).
+  Not built yet: optional verification tools (`src/sandbox.py`, tool loop), Phase 3 grid (LLM games), rationale coding.
 - Cluster runs go through `pending_experiments/` (see below); finished runs and their records are in `experiments/`.
   Everything else in section 4 is still to be built, at the repo root (the `hackathon/` prefix in section 4 means the repo root).
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.

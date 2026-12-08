@@ -11,6 +11,7 @@ from tests.test_game import FakeEvaluator, FakeTrainer  # noqa: E402
 
 class FakeChat(FakeEvaluator):
     def __init__(self, decide):
+        super().__init__()
         self.calls, self.decide = [], decide
 
     def chat(self, convs, adapter_dir, name, seeds, max_tokens):

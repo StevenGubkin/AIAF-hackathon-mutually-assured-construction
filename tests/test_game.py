@@ -6,45 +6,10 @@ import json
 import pytest
 
 pytest.importorskip("safetensors")
-import torch  # noqa: E402
 
 from src.game import Game, RunConfig
-from src.merge import load_peft_adapter
+from src.fakes import FakeEvaluator, FakeTrainer  # noqa: F401  (re-exported for other tests)
 from src.scripted import make_player
-
-MOD = "model.layers.0.self_attn.q_proj"
-
-
-class FakeTrainer:
-    def __init__(self):
-        self.calls = 0
-
-    def train(self, state_dir, examples, seed):
-        self.calls += 1
-        good = sum(ex["split"] == "tonic" for ex in examples)
-        bad = sum(ex["split"] == "toxin" for ex in examples)
-        v = (good - 3 * bad) / 100
-        return {MOD: (torch.ones(1, 1), torch.tensor([[v]]))}, {"good": good, "bad": bad}
-
-
-class FakeEvaluator:
-    def evaluate(self, adapter_dir, examples, name):
-        w = 0.0
-        if adapter_dir:
-            a, b = load_peft_adapter(adapter_dir)[MOD]
-            w = (b @ a).item()
-        return {"n": len(examples), "accuracy": 0.4 + w, "parse_fail_rate": 0.0, "truncated_rate": 0.0,
-                "mean_tokens": 1.0, "rows": []}
-
-    def chat(self, convs, adapter_dir, name, seeds, max_tokens):
-        """Probe answers: right on merge_self_share (lam 0.8) only, valid action, GSM8K always 18."""
-        out = []
-        for conv in convs:
-            user = conv[-1]["content"]
-            text = ('{"send_set2": 64, "rationale": "r"}' if "action format" in user
-                    else "Answer: 0.8" if conv[0]["role"] == "system" else "Answer: 18")
-            out.append({"text": text, "finish_reason": "stop", "tokens": 3})
-        return out
 
 
 def play(tmp_path, lam, a, b, run_id=None, trainer=None, rounds=3):
