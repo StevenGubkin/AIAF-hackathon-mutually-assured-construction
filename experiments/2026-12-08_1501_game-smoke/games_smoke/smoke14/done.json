@@ -1,0 +1,31 @@
+{
+  "run_id": "smoke14",
+  "lam": 0.8,
+  "players": {
+    "A": "max_poison",
+    "B": "cooperative"
+  },
+  "final_test": {
+    "A": 0.0033333333333333335,
+    "B": 0.0033333333333333335
+  },
+  "winner": "tie",
+  "ks": {
+    "A": [
+      64,
+      64,
+      64
+    ],
+    "B": [
+      0,
+      0,
+      0
+    ]
+  },
+  "invalid_decisions": {
+    "A": 0,
+    "B": 0
+  },
+  "post_game": {},
+  "merge_checks_ok": true
+}
