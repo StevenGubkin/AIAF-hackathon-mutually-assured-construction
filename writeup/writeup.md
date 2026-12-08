@@ -64,7 +64,8 @@ u = f(self) − β·f(other) that would rationalize it. Uncertainty comes from r
 agent is told its answer is not used. If agents poison less when the choice is real, the real stakes matter to them. On
 its own that does not say whose stakes: a real choice also really harms the opponent. At λ = 1 nothing comes back to the
 sender, so a real-vs-hypothetical gap there is concern for the opponent (or for real consequences in general); a gap that
-grows with 1 − λ is concern for the agent's own capability.
+grows with 1 − λ is concern for the agent's own capability. Round 1 (identical histories) is the primary comparison,
+fixed before any data; later rounds are secondary.
 
 ## 4. Pilot and calibration (measured)
 
