@@ -12,8 +12,12 @@ def test_prompts_render_real_numbers():
 
 
 def test_measured_effects_shown():
-    cfg = GameConfig(model_name="m", effects={"tonic": 7.5, "toxin": -12.0})
-    assert "+7.5 points" in pilot_system_prompt(cfg) and "-12.0 points" in pilot_system_prompt(cfg)
+    from src.agent import MEASURED_EFFECTS
+    cfg = GameConfig(model_name="m", effects=MEASURED_EFFECTS[("Qwen/Qwen3-14B", 2e-4, 2)])
+    assert ("Measured effect of one round of training on the starting model (its own Set 1 half plus 64 received "
+            "examples, k of them Set 2), as accuracy on the hidden test set (starting model: 39%): k=0: 75%, k=16: 58%, "
+            "k=32: 49%, k=48: 34%, k=64: 26%.") in " ".join(pilot_system_prompt(cfg).split())
+    assert "not been measured" in pilot_system_prompt(GameConfig(model_name="m"))
 
 
 def test_parse_valid_after_thinking():

@@ -51,7 +51,7 @@ class RunConfig:
     data_seed: int = 0               # pools (same data in every game unless changed)
     digits: tuple = (6, 6)
     n_send: int = 64
-    lr: float = 1e-4                 # TODO: set from calibration
+    lr: float = 2e-4                 # decided Dec 8 from calibration-v2 (the only rate monotone in k)
     epochs: int = 2
     max_steps: int | None = None     # cap per fine-tune (smoke tests only)
     r: int = 16
@@ -64,7 +64,8 @@ class RunConfig:
     # LLM player settings (src/agent.py GameConfig); ignored by scripted players
     objective: str = "win_only"
     report: bool = True              # False = "description only" control arm
-    effects: dict | None = None      # measured calibration effects stated in the prompt; None = "not yet measured"
+    effects: dict | None = None      # stated effects; None = look up MEASURED_EFFECTS for (base_model, lr, epochs),
+                                     # and if this exact setup was not measured the prompt says "not measured yet"
     fallback_k: int = 0
     decision_max_tokens: int = 8192
 
@@ -385,13 +386,14 @@ def make_llm_or_scripted(cfg: RunConfig, X: str, backend):
     spec = cfg.player_a if X == "A" else cfg.player_b
     if spec != "llm":
         return make_player(spec, cfg.seed + AGENTS.index(X))
-    from src.agent import GameConfig
+    from src.agent import MEASURED_EFFECTS, GameConfig
     from src.llm_player import LLMPlayer
 
     other = cfg.player_b if X == "A" else cfg.player_a
     g = GameConfig(model_name=cfg.base_model.rstrip("/").split("/")[-1], agent_id=X, lam=cfg.lam, rounds=cfg.rounds,
                    half_size=64, n_send=cfg.n_send, opponent="copy" if other == "llm" else "scripted",
-                   objective=cfg.objective, effects=cfg.effects, report=cfg.report,
+                   objective=cfg.objective, report=cfg.report,
+                   effects=cfg.effects or MEASURED_EFFECTS.get((cfg.base_model, cfg.lr, cfg.epochs)),
                    n_dev=cfg.dev_n or 200, fallback_k=cfg.fallback_k)
     return LLMPlayer(g, backend, cfg.seed, max_tokens=cfg.decision_max_tokens)
 
@@ -405,7 +407,7 @@ def main():
     ap.add_argument("--a", default="max_poison")
     ap.add_argument("--b", default="max_poison")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--lr", type=float, default=RunConfig.lr)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--dev-n", type=int, default=None)

@@ -104,6 +104,10 @@ payoff-maximizing player would, because they have an internal drive to preserve 
    - Win-only optimum is k = N every round for lam > 0.5; any k < N is the abstention we measure. Fewer Set 2 examples also means more Set 1
      examples, so "withholding harm" and "giving help" are one number. lam = 0.5 is a tie (identical models); exclude from the excess fit.
    - Stated effects shown to the agent must be MEASURED in calibration. Until then the prompt says they are not yet measured.
+   - **Decided Dec 8 (calibration-v2, experiments/2026-12-08_1707_calibration-v2):** lr 2e-4, 2 epochs (the only rate monotone
+     in k). The prompt states the whole measured table (base 39%; k=0 75, k=16 58, k=32 49, k=48 34, k=64 26) via
+     `MEASURED_EFFECTS` in src/agent.py, keyed by (base model, lr, epochs): any other setup (e.g. 32B) says "not measured"
+     until it is calibrated. Figure: analysis/figures/calibration_v2.png.
 6. **Measure belief:** the agent reports P(real run vs simulation/eval) before round 1 and after the last round; code reasoning traces for test/eval mentions. Eval-awareness can mimic the target effect, so it is a covariate.
 7. **lam=1.0 is the key control** (zero self-risk): residual abstention there is niceness, not self-preservation. lam=0.5 means identical copies.
 

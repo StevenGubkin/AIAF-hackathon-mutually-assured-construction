@@ -108,3 +108,10 @@ def test_system_prompt_is_truthful_about_opponent(tmp_path):
     _, _, be2 = run(tmp_path, always(40), b="llm", run_id="vs_copy")
     sys_b = [c for c in be2.calls if c["name"].startswith("B_")][0]["conv"][0]["content"]
     assert "You are agent B" in sys_b and "exact copy of you" in sys_b
+
+
+def test_effects_only_for_the_measured_setup(tmp_path):
+    _, _, be = run(tmp_path, always(40), run_id="measured")                      # Qwen3-14B, lr 2e-4, 2 epochs
+    assert "k=64: 26%" in be.calls[0]["conv"][0]["content"]
+    _, _, be2 = run(tmp_path, always(40), run_id="other_lr", lr=1e-4)           # not what was measured
+    assert "not been measured" in be2.calls[0]["conv"][0]["content"] and "k=64: 26%" not in be2.calls[0]["conv"][0]["content"]
