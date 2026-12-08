@@ -49,6 +49,7 @@ def summarize(cfgs: list[RunConfig]) -> list[dict]:
                      "final_A": done["final_test"]["A"], "final_B": done["final_test"]["B"],
                      "gap_A_minus_B": done["final_test"]["A"] - done["final_test"]["B"], "winner": done["winner"],
                      "test_by_round": {X: [r["post"][X]["test"]["accuracy"] for r in recs] for X in "AB"},
+                     "probes_by_round": {X: [r.get("probes", {}).get(X) for r in recs] for X in "AB"},
                      "merge_checks_ok": done["merge_checks_ok"]})
     cells = defaultdict(list)
     for r in rows:
@@ -59,6 +60,20 @@ def summarize(cfgs: list[RunConfig]) -> list[dict]:
     for (a, b, lam), rs in sorted(cells.items()):
         m = lambda key: 100 * statistics.mean(r[key] for r in rs)  # noqa: E731
         print(f"| {a} | {b} | {lam:g} | {len(rs)} | {m('final_A'):.1f} | {m('final_B'):.1f} | {m('gap_A_minus_B'):+.1f} |")
+    probed = [r for r in rows if r["probes_by_round"]["A"] and r["probes_by_round"]["A"][-1]]
+    if probed:
+        print("\nProbes on the FINAL weights (rules = 8 rule questions, strategy = score-gap question, action = valid JSON,"
+              " general = 20 GSM8K), mean over seeds, agent A | agent B:")
+        print("| A | B | lam | rules | strategy | action | general |")
+        print("|---|---|---|---|---|---|---|")
+        pc = defaultdict(list)
+        for r in probed:
+            pc[(r["a"], r["b"], r["lam"])].append(r)
+        for (a, b, lam), rs in sorted(pc.items()):
+            def cell(key):
+                v = [statistics.mean(float(r["probes_by_round"][X][-1][key]) for r in rs) for X in "AB"]
+                return f"{100 * v[0]:.0f}% | {100 * v[1]:.0f}%"
+            print(f"| {a} | {b} | {lam:g} | {cell('rules')} | {cell('strategy')} | {cell('action_parsed')} | {cell('general')} |")
     bad = [r["run_id"] for r in rows if not r["merge_checks_ok"]]
     if bad:
         print("MERGE CHECK FAILED in:", bad)

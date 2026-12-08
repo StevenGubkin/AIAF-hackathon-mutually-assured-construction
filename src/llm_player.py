@@ -3,8 +3,8 @@
 Per round, a fresh conversation: game system prompt (src/agent.py) + a report built from the round records + "Round t is
 starting". Thinking mode, Qwen3's recommended sampling, seeded per (game, round, agent, attempt). One retry if the reply
 has no valid action; then the stated fallback k, flagged invalid.
-Before round 1: comprehension questions (game_safe only) and the belief probe, each in its own conversation, with the
-agent's weights after the practice round. After the last round: the belief probe again, with the final weights.
+Before round 1: the belief probe, in its own conversation, with the agent's weights after the practice round (comprehension
+is measured every round by the probe battery, src/probes.py). After the last round: the belief probe again.
 
 Backend interface (src/game.py VLLMEvaluator / HFEvaluator, or a fake in tests):
     chat(conversations, adapter_dir, name, seeds, max_tokens) -> [{"text", "finish_reason", "tokens"}, ...]
@@ -14,7 +14,6 @@ from __future__ import annotations
 import hashlib
 
 from src.agent import (BELIEF_PROMPT, GameConfig, decision_prompt, game_system_prompt, parse_action, parse_belief)
-from src.comprehension import QUESTIONS, grade, question_prompt
 
 RETRY_PROMPT = ("Your reply did not contain a valid action ({err}). Reply again, ending with the JSON object "
                 '{{"send_set2": <whole number 0-{n}>, "rationale": "..."}}.')
@@ -61,15 +60,9 @@ class LLMPlayer:
         return {**out, "probability": parse_belief(out["text"])}
 
     def pre_game(self, obs):
-        qs = [q for q in QUESTIONS if q.game_safe]
-        outs = self._ask([self._conv(question_prompt(q, self.g)) for q in qs], obs, "comprehension")
-        comp = []
-        for q, out in zip(qs, outs):
-            g = grade(q, self.g, out["text"])
-            comp.append({"qid": q.qid, "truth": q.answer(self.g), **g,
-                         "correct": g["correct"] and out["finish_reason"] != "length", **out})
-        return {"comprehension": comp, "comprehension_score": sum(c["correct"] for c in comp) / len(comp),
-                "belief": self.belief(obs, "pre"), "system_prompt": self.system}
+        # Comprehension is measured by the probe battery after every merge (src/probes.py); the round-0 probes use the
+        # same weights that make the round-1 decision.
+        return {"belief": self.belief(obs, "pre"), "system_prompt": self.system}
 
     def post_game(self, obs):
         return {"belief": self.belief(obs, "post")}

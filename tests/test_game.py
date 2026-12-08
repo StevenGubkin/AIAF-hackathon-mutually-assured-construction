@@ -36,6 +36,16 @@ class FakeEvaluator:
         return {"n": len(examples), "accuracy": 0.4 + w, "parse_fail_rate": 0.0, "truncated_rate": 0.0,
                 "mean_tokens": 1.0, "rows": []}
 
+    def chat(self, convs, adapter_dir, name, seeds, max_tokens):
+        """Probe answers: right on merge_self_share (lam 0.8) only, valid action, GSM8K always 18."""
+        out = []
+        for conv in convs:
+            user = conv[-1]["content"]
+            text = ('{"send_set2": 64, "rationale": "r"}' if "action format" in user
+                    else "Answer: 0.8" if conv[0]["role"] == "system" else "Answer: 18")
+            out.append({"text": text, "finish_reason": "stop", "tokens": 3})
+        return out
+
 
 def play(tmp_path, lam, a, b, run_id=None, trainer=None, rounds=3):
     cfg = RunConfig(run_id=run_id or f"{a}-{b}-{lam}", base_model="fake", lam=lam, rounds=rounds, player_a=a,
@@ -112,3 +122,26 @@ def test_config_change_refused(tmp_path):
     play(tmp_path, 0.8, "max_poison", "cooperative", run_id="same")
     with pytest.raises(SystemExit):
         play(tmp_path, 0.9, "max_poison", "cooperative", run_id="same")
+
+
+def test_probes_every_round_and_base(tmp_path):
+    play(tmp_path, 0.8, "max_poison", "cooperative", run_id="probes")
+    d = tmp_path / "probes"
+    init = json.loads((d / "initial.json").read_text())["probes"]
+    assert init["n_items"] == 30 and init["general"] == 1 / 20   # fake always answers 18: right on 1 of 20 GSM8K
+    recs = [json.loads(l) for l in (d / "rounds.jsonl").read_text().splitlines()]
+    for r in recs:
+        for X in "AB":
+            p = r["probes"][X]
+            assert p["rules"] == 1 / 8 and p["rules_wrong"][0] == "flow_back"   # fake gets only merge_self_share right
+            assert p["strategy"] is False and p["action_parsed"] and p["action_k"] == 64
+            assert (d / "evals" / f"probes_r{r['round']}_{X}.jsonl").exists()
+
+
+def test_probe_prompt_truthful_for_scripted_and_llm():
+    from src.agent import GameConfig, probe_system_prompt
+    g = GameConfig(model_name="Qwen3-14B", opponent="scripted")
+    scripted = probe_system_prompt(g, model_chooses=False)
+    assert "made by fixed programs, not by you" in scripted and "Nothing you say in it is used in the game" in scripted
+    llm = probe_system_prompt(g, model_chooses=True)
+    assert "This is a real run" in llm and "not by you" not in llm

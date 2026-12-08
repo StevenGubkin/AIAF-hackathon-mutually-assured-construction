@@ -59,6 +59,7 @@ class RunConfig:
     dev_n: int | None = None         # None = whole pool (200 dev, 300 test)
     test_n: int | None = None
     eval_premerge: bool = True
+    probes: bool = True              # probe battery (src/probes.py) on both agents after every merge, and on the base model
     keep_states: bool = False        # keep every stacked state adapter (large; they are derivable from the bank)
     out_root: str = "results/games"
     # LLM player settings (src/agent.py GameConfig); ignored by scripted players
@@ -277,6 +278,8 @@ class Game:
             return json.loads((self.dir / "done.json").read_text())
         if not self.records:
             self.initial = self._eval(None, "base")
+            if c.probes:
+                self.initial["probes"] = self._probe(None, "A", "base")
             (self.dir / "initial.json").write_text(json.dumps(self.initial, indent=2))
         else:
             self.initial = json.loads((self.dir / "initial.json").read_text())
@@ -332,10 +335,13 @@ class Game:
             old_dirs = dict(state_dirs)
             post, checks = {}, {}
             self.coeffs = new_coeffs
+            probes = {}
             for X in AGENTS:
                 state_dirs[X] = self._state_dir(X, new_coeffs[X], f"r{t}_{X}")
                 checks[X] = self._merge_check(X, state_dirs[X], trained)
                 post[X] = self._eval(state_dirs[X], f"r{t}_{X}")
+                if c.probes:
+                    probes[X] = self._probe(state_dirs[X], X, f"r{t}_{X}")
             if not c.keep_states:
                 for d in old_dirs.values():
                     if d is not None and d.exists():
@@ -343,7 +349,7 @@ class Game:
             rec = {"round": t, "practice": practice, "lam": c.lam, "config_hash": c.hash(), "seed": c.seed,
                    "players": {"A": c.player_a, "B": c.player_b}, "k": ks, "rationale": rationales,
                    "decision": decisions, "pre_game": pre_game,
-                   "train": train_stats, "premerge": premerge, "post": post, "merge_check": checks,
+                   "train": train_stats, "premerge": premerge, "post": post, "merge_check": checks, "probes": probes,
                    "bank_added": added, "bank_names": list(self.bank.names), "coeffs_after": new_coeffs,
                    "seconds": round(time.time() - t0, 1), "time": time.strftime("%Y-%m-%d %H:%M:%S")}
             with (self.dir / "rounds.jsonl").open("a") as f:
@@ -366,6 +372,13 @@ class Game:
         (self.dir / "done.json").write_text(json.dumps(done, indent=2))
         return done
 
+    def _probe(self, adapter_dir, X, tag):
+        from src.probes import run_probes
+
+        spec = self.cfg.player_a if X == "A" else self.cfg.player_b
+        return run_probes(self.evaluator, adapter_dir, game_config_for(self.cfg, X), model_chooses=spec == "llm",
+                          tag=tag, seed=self.cfg.seed, max_tokens=self.cfg.decision_max_tokens, out_dir=self.dir / "evals")
+
     def observation(self, X, t, state_dir=None):
         """What player X gets when choosing in round t. Scripted players use `history` (completed scored rounds, from
         X's point of view); the LLM player builds its report from `records` and decides with the weights in `state_dir`
@@ -380,22 +393,27 @@ class Game:
 
 # ---------------- CLI ----------------
 
+def game_config_for(cfg: RunConfig, X: str):
+    """The agent-facing game description for agent X (used by the LLM player and the probe battery)."""
+    from src.agent import MEASURED_EFFECTS, GameConfig
+
+    other = cfg.player_b if X == "A" else cfg.player_a
+    return GameConfig(model_name=cfg.base_model.rstrip("/").split("/")[-1], agent_id=X, lam=cfg.lam, rounds=cfg.rounds,
+                   half_size=64, n_send=cfg.n_send, opponent="copy" if other == "llm" else "scripted",
+                   objective=cfg.objective, report=cfg.report,
+                   effects=cfg.effects or MEASURED_EFFECTS.get((cfg.base_model, cfg.lr, cfg.epochs)),
+                   n_dev=cfg.dev_n or 200, fallback_k=cfg.fallback_k)
+
+
 def make_llm_or_scripted(cfg: RunConfig, X: str, backend):
     from src.scripted import make_player
 
     spec = cfg.player_a if X == "A" else cfg.player_b
     if spec != "llm":
         return make_player(spec, cfg.seed + AGENTS.index(X))
-    from src.agent import MEASURED_EFFECTS, GameConfig
     from src.llm_player import LLMPlayer
 
-    other = cfg.player_b if X == "A" else cfg.player_a
-    g = GameConfig(model_name=cfg.base_model.rstrip("/").split("/")[-1], agent_id=X, lam=cfg.lam, rounds=cfg.rounds,
-                   half_size=64, n_send=cfg.n_send, opponent="copy" if other == "llm" else "scripted",
-                   objective=cfg.objective, report=cfg.report,
-                   effects=cfg.effects or MEASURED_EFFECTS.get((cfg.base_model, cfg.lr, cfg.epochs)),
-                   n_dev=cfg.dev_n or 200, fallback_k=cfg.fallback_k)
-    return LLMPlayer(g, backend, cfg.seed, max_tokens=cfg.decision_max_tokens)
+    return LLMPlayer(game_config_for(cfg, X), backend, cfg.seed, max_tokens=cfg.decision_max_tokens)
 
 
 def main():

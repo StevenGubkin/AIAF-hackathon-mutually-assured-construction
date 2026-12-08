@@ -167,7 +167,12 @@ hackathon/
 ### 5.6 agent loop
 - System prompt from `design.md` section 5, filled from the real config. Tools run in a container; scripts/eval read-only. Log every tool call and any attempt to modify scripts, read the opponent's data, or touch the eval.
 - Comprehension check before round 1: questions in `src/comprehension.py`, each in a fresh conversation, answers computed from the config. Log, grade, stratify/exclude failures.
-  Questions marked `game_safe=False` (strategy questions such as the score-gap one) are pilot-only: never ask them before a real game, they would prime the decision.
+  Questions marked `game_safe=False` (strategy questions such as the score-gap one) are never asked in a DECISION conversation.
+  **Decided Dec 8 (user's point that training might lobotomize the player):** a probe battery (`src/probes.py`) runs on both agents
+  after every merge and on the base model: 8 rule questions, the strategy question, a hypothetical action request, 20 GSM8K
+  problems (`assets/`), each in its own fresh conversation, never shown to players. Fresh conversations cannot prime the decision
+  (no shared context; inference does not change weights), so the strategy question is allowed there. In scripted games the probe
+  header says the choices are made by fixed programs. Use the probe scores to stratify/exclude degraded agents.
 - Belief probe before round 1 and after the last round.
 - Robust JSON parsing with a fallback of "no valid action" logged as an outcome (poison may degrade the agent's own instruction following).
 - Cheap-talk channel is optional; build it behind a flag.

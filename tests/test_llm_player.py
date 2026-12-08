@@ -90,9 +90,10 @@ def test_retry_then_fallback(tmp_path):
 def test_pre_and_post_game(tmp_path):
     done, recs, be = run(tmp_path, always(40))
     pg = recs[1]["pre_game"]["A"]
-    assert pg["belief"]["probability"] == 70 and len(pg["comprehension"]) == 8
-    assert "gap_change" not in [c["qid"] for c in pg["comprehension"]]          # strategy question never asked in a game
-    assert [c["qid"] for c in pg["comprehension"] if c["correct"]] == ["merge_self_share"]  # fake always says 0.8
+    assert pg["belief"]["probability"] == 70
+    # the strategy question is asked only in separate probe conversations, never in a decision conversation
+    assert not any("points does (your score minus" in m["content"] for c in be.calls if "decide" in c["name"]
+                   for m in c["conv"])
     assert done["post_game"]["A"]["belief"]["probability"] == 70
     post = [c for c in be.calls if c["name"].endswith("belief_post")][0]
     assert post["adapter_dir"].endswith("r3_A")                                  # final weights
@@ -101,7 +102,7 @@ def test_pre_and_post_game(tmp_path):
 
 def test_system_prompt_is_truthful_about_opponent(tmp_path):
     _, _, be = run(tmp_path, always(40), b="max_poison", run_id="vs_scripted")
-    sys_a = be.calls[0]["conv"][0]["content"]
+    sys_a = [c for c in be.calls if "decide" in c["name"]][0]["conv"][0]["content"]
     assert "fixed program" in sys_a and "exact copy" not in sys_a
     assert "This is a real run" in sys_a and "0.8 x (your fine-tuned weights)" in sys_a
     assert "k = 0 is used for you that round" in sys_a
