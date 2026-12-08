@@ -77,9 +77,11 @@ def dense_delta(bank: AdapterBank, coeffs: list[float]) -> dict[str, torch.Tenso
     return out
 
 
-def save_peft_adapter(adapter: Adapter, path: str | Path, base_model: str, dtype=torch.bfloat16) -> None:
+def save_peft_adapter(adapter: Adapter, path: str | Path, base_model: str, dtype=torch.float32) -> None:
     """Write `adapter` as a PEFT LoRA directory that vLLM can load. lora_alpha = r, so PEFT's scale alpha/r = 1 and the
-    stored B (scale already folded in) is used as is. Module names are full paths like 'model.layers.0.self_attn.q_proj'."""
+    stored B (scale already folded in) is used as is. Module names are full paths like 'model.layers.0.self_attn.q_proj'.
+    float32 by default: saving in bf16 perturbs the adapter, which a bf16 base model then amplifies (calibration smoke
+    test, Dec 8); vLLM casts to its own LoRA dtype when serving, identically for both agents."""
     from safetensors.torch import save_file
 
     path = Path(path)

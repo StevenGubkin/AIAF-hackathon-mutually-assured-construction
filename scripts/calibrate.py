@@ -95,27 +95,45 @@ def cmd_smoke(a):
     data = train_set(pools, 32, seed=0)
     report = {}
     model, tok = load_model(BASE)
+    ids = torch.tensor([encode(tok, data[0])[0]], device=model.device)
+    model.eval()
+    with torch.no_grad():
+        base_logits = model(input_ids=ids).logits.float()   # before any adapter exists
     adapter, stats = train_lora(model, tok, data, seed=0, lr=2e-4, max_steps=10)
     report["train1"] = stats
     report["loss_fell"] = stats["mean_last5"] < stats["first_loss"]
-    # 1) saved adapter reloaded with PEFT gives the same logits as the in-memory trained model
-    ids = torch.tensor([encode(tok, data[0])[0]], device=model.device)
+    # 1) saved adapter reloaded with PEFT matches the in-memory trained model, judged against the adapter's own effect
+    #    (a raw max over ~1e7 bf16 logits is dominated by rounding noise). A deliberately mis-scaled copy must FAIL.
     model.eval()
     with torch.no_grad():
         ref = model(input_ids=ids).logits.float()
     d1 = OUT / "smoke" / "a1"
     save_peft_adapter(adapter, d1, BASE)
+    bad = {m: (a_, 2.0 * b_) for m, (a_, b_) in adapter.items()}   # wrong scale: a real bug the check must catch
+    d_bad = OUT / "smoke" / "a1_wrong_scale"
+    save_peft_adapter(bad, d_bad, BASE)
     del model
     torch.cuda.empty_cache()
-    base, _ = load_model(BASE)
-    re = PeftModel.from_pretrained(base, str(d1))
-    re.eval()
-    with torch.no_grad():
-        got = re(input_ids=ids).logits.float()
-    report["reload_max_abs_logit_diff"] = (got - ref).abs().max().item()
-    report["reload_ok"] = report["reload_max_abs_logit_diff"] < 0.5   # bf16 round-trip of A/B; exact up to rounding
-    del re, base
-    torch.cuda.empty_cache()
+
+    def compare(path):
+        base, _ = load_model(BASE)
+        re_ = PeftModel.from_pretrained(base, str(path))
+        re_.eval()
+        with torch.no_grad():
+            got = re_(input_ids=ids).logits.float()
+        del re_, base
+        torch.cuda.empty_cache()
+        diff = (got - ref).abs()
+        effect = (ref - base_logits).abs().mean().item()
+        out = {"max_abs_diff": diff.max().item(), "mean_abs_diff": diff.mean().item(), "adapter_effect_mean": effect,
+               "relative_error": diff.mean().item() / effect,
+               "argmax_agreement": (got.argmax(-1) == ref.argmax(-1)).float().mean().item()}
+        out["ok"] = out["relative_error"] < 0.02 and out["argmax_agreement"] >= 0.99
+        return out
+
+    report["reload"] = compare(d1)
+    report["reload_wrong_scale"] = compare(d_bad)
+    report["reload_ok"] = report["reload"]["ok"] and not report["reload_wrong_scale"]["ok"]
     # 2) train a second adapter on top of a merged state (0.8 * a1 as a stand-in), stack, save
     bank = AdapterBank()
     bank.add(adapter, "a1")
