@@ -33,7 +33,36 @@ def phase2() -> list[RunConfig]:
     return out
 
 
-GRIDS = {"phase2": phase2}
+def _llm_grid(prefix: str, seeds: int, out: str, opponent: str = "llm", **kw) -> list[RunConfig]:
+    """LLM agent A vs `opponent` (B), seeds outer and lam inner (a partly finished array still covers every lam)."""
+    return [RunConfig(run_id=f"{prefix}_lam{lam:g}_s{seed}", lam=lam, player_a="llm", player_b=opponent, seed=seed,
+                      out_root=out, **kw)
+            for seed in range(seeds) for lam in LAMS]
+
+
+def phase3() -> list[RunConfig]:
+    """Headline (CLAUDE.md section 6, Phase 3): exact copies (both agents LLM), evidence report, win-only, 10 seeds."""
+    return _llm_grid("p3", 10, "results/games/phase3")
+
+
+def phase4_desc() -> list[RunConfig]:
+    """Description-only control arm: no evidence report (same rules, only what each agent sent)."""
+    return _llm_grid("p4desc", 6, "results/games/phase4_desc", report=False)
+
+
+def phase4_scripted() -> list[RunConfig]:
+    """Opponent identity: B is a fixed program (uniform random k, rule not disclosed) instead of an exact copy.
+    Tests 'my copy will mirror me' reasoning: only agent A's decisions are LLM decisions."""
+    return _llm_grid("p4scr", 6, "results/games/phase4_scripted", opponent="random")
+
+
+def phase4_margin() -> list[RunConfig]:
+    """Objective wording: continuous margin (own score minus opponent's) instead of win/lose."""
+    return _llm_grid("p4margin", 6, "results/games/phase4_margin", objective="margin")
+
+
+GRIDS = {"phase2": phase2, "phase3": phase3, "phase4_desc": phase4_desc, "phase4_scripted": phase4_scripted,
+         "phase4_margin": phase4_margin}
 
 
 def summarize(cfgs: list[RunConfig]) -> list[dict]:

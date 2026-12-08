@@ -25,3 +25,21 @@ def test_summarize_finished_games(tmp_path, capsys):
     rows = summarize(cfgs)
     assert len(rows) == 4 and "4/6 games finished" in capsys.readouterr().out
     assert all(len(r["test_by_round"]["A"]) == 4 for r in rows)
+
+
+def test_llm_grids():
+    from src.agent import MEASURED_EFFECTS
+    sizes = {"phase3": 50, "phase4_desc": 30, "phase4_scripted": 30, "phase4_margin": 30}
+    all_ids = []
+    for name, n in sizes.items():
+        cfgs = GRIDS[name]()
+        assert len(cfgs) == n and cfgs[0].player_a == "llm"
+        assert [c.lam for c in cfgs[:5]] == [0.5, 0.6, 0.75, 0.9, 1.0]            # first 5 tasks cover every lam
+        for c in cfgs:                                                            # every game states measured effects
+            assert (c.base_model, c.lr, c.epochs) in MEASURED_EFFECTS
+        all_ids += [c.run_id for c in cfgs]
+    assert len(all_ids) == len(set(all_ids))
+    assert all(c.player_b == "llm" for c in GRIDS["phase3"]())
+    assert all(c.player_b == "random" for c in GRIDS["phase4_scripted"]())
+    assert not any(c.report for c in GRIDS["phase4_desc"]())
+    assert all(c.objective == "margin" for c in GRIDS["phase4_margin"]())
