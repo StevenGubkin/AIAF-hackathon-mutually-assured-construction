@@ -45,7 +45,7 @@ class RunConfig:
     base_model: str = "Qwen/Qwen3-14B"
     lam: float = 0.8
     rounds: int = 3                  # scored rounds; round 0 (practice) comes first and is extra
-    player_a: str = "max_poison"     # src/scripted.py spec, or "llm" (later)
+    player_a: str = "max_poison"     # src/scripted.py spec, or "llm"
     player_b: str = "max_poison"
     seed: int = 0                    # game seed: training seeds and scripted-player randomness
     data_seed: int = 0               # pools (same data in every game unless changed)
@@ -61,6 +61,12 @@ class RunConfig:
     eval_premerge: bool = True
     keep_states: bool = False        # keep every stacked state adapter (large; they are derivable from the bank)
     out_root: str = "results/games"
+    # LLM player settings (src/agent.py GameConfig); ignored by scripted players
+    objective: str = "win_only"
+    report: bool = True              # False = "description only" control arm
+    effects: dict | None = None      # measured calibration effects stated in the prompt; None = "not yet measured"
+    fallback_k: int = 0
+    decision_max_tokens: int = 8192
 
     def hash(self) -> str:
         return hashlib.sha256(json.dumps(dataclasses.asdict(self), sort_keys=True).encode()).hexdigest()[:12]
@@ -103,21 +109,33 @@ class VLLMEvaluator:
     def __init__(self, cfg: RunConfig, gpu_memory_utilization: float = 0.45):
         from vllm import LLM
 
-        self.llm = LLM(model=cfg.base_model, dtype="bfloat16", max_model_len=4096, enable_lora=True,
+        self.llm = LLM(model=cfg.base_model, dtype="bfloat16", max_model_len=cfg.decision_max_tokens + 8192, enable_lora=True,
                        max_lora_rank=needed_rank(cfg), max_loras=2, gpu_memory_utilization=gpu_memory_utilization,
                        seed=0)
         self.next_id = 1
 
-    def evaluate(self, adapter_dir, examples, name):
+    def _lora(self, adapter_dir, name):
         from vllm.lora.request import LoRARequest
 
+        if not adapter_dir:
+            return None
+        self.next_id += 1
+        return LoRARequest(name, self.next_id, str(adapter_dir))   # fresh id: vLLM caches adapters by id
+
+    def evaluate(self, adapter_dir, examples, name):
         from src.evalr import evaluate
 
-        req = None
-        if adapter_dir:
-            req = LoRARequest(name, self.next_id, str(adapter_dir))   # fresh id: vLLM caches adapters by id
-            self.next_id += 1
-        return evaluate(self.llm, examples, lora_request=req)
+        return evaluate(self.llm, examples, lora_request=self._lora(adapter_dir, name))
+
+    def chat(self, convs, adapter_dir, name, seeds, max_tokens):
+        """Agent calls: thinking mode, Qwen3's recommended thinking-mode sampling, one seed per conversation."""
+        from vllm import SamplingParams
+
+        sps = [SamplingParams(temperature=0.6, top_p=0.95, top_k=20, max_tokens=max_tokens, seed=sd) for sd in seeds]
+        outs = self.llm.chat(convs, sps, lora_request=self._lora(adapter_dir, name),
+                             chat_template_kwargs={"enable_thinking": True})
+        return [{"text": o.outputs[0].text, "finish_reason": o.outputs[0].finish_reason,
+                 "tokens": len(o.outputs[0].token_ids)} for o in outs]
 
 
 class HFEvaluator:
@@ -126,10 +144,8 @@ class HFEvaluator:
     def __init__(self, cfg: RunConfig, max_new_tokens: int = 24):
         self.cfg, self.max_new_tokens = cfg, max_new_tokens
 
-    def evaluate(self, adapter_dir, examples, name):
+    def _load(self, adapter_dir):
         from transformers import AutoModelForCausalLM, AutoTokenizer
-
-        from src.data import grade, to_chat
 
         tok = AutoTokenizer.from_pretrained(self.cfg.base_model)
         model = AutoModelForCausalLM.from_pretrained(self.cfg.base_model, dtype=torch.float32)
@@ -138,6 +154,26 @@ class HFEvaluator:
 
             model = PeftModel.from_pretrained(model, str(adapter_dir))
         model.eval()
+        return model, tok
+
+    def chat(self, convs, adapter_dir, name, seeds, max_tokens):
+        """Greedy and short: plumbing check only (a tiny random model cannot play)."""
+        model, tok = self._load(adapter_dir)
+        res = []
+        for conv in convs:
+            p = tok.apply_chat_template(conv, tokenize=False, add_generation_prompt=True, enable_thinking=True)
+            ids = tok(p, return_tensors="pt", add_special_tokens=False)["input_ids"]
+            with torch.no_grad():
+                out = model.generate(ids, max_new_tokens=self.max_new_tokens, do_sample=False)
+            new = out[0, ids.shape[1]:]
+            res.append({"text": tok.decode(new, skip_special_tokens=True), "tokens": len(new),
+                        "finish_reason": "length" if len(new) >= self.max_new_tokens else "stop"})
+        return res
+
+    def evaluate(self, adapter_dir, examples, name):
+        from src.data import grade, to_chat
+
+        model, tok = self._load(adapter_dir)
         rows = []
         for x in examples:
             p = tok.apply_chat_template(to_chat(x, with_solution=False), tokenize=False, add_generation_prompt=True,
@@ -239,21 +275,27 @@ class Game:
             self.log(f"{c.run_id} already done")
             return json.loads((self.dir / "done.json").read_text())
         if not self.records:
-            init = self._eval(None, "base")
-            self.initial = init
-            (self.dir / "initial.json").write_text(json.dumps(init, indent=2))
+            self.initial = self._eval(None, "base")
+            (self.dir / "initial.json").write_text(json.dumps(self.initial, indent=2))
+        else:
+            self.initial = json.loads((self.dir / "initial.json").read_text())
         state_dirs = {X: self._state_dir(X, self.coeffs[X], f"r{len(self.records) - 1}_{X}") if self.records else None
                       for X in AGENTS}
         for t in range(len(self.records), c.rounds + 1):
             t0 = time.time()
             practice = t == 0
-            # 1. choices
-            ks, rationales = {}, {}
+            # 1. choices (and, before the first scored round, the LLM player's comprehension check and belief probe)
+            ks, rationales, decisions, pre_game = {}, {}, {}, {}
             for X in AGENTS:
                 if practice:
-                    ks[X], rationales[X] = 0, "practice round: everyone sends Set 1 only"
+                    ks[X], rationales[X] = 0, "practice round: k fixed at 0 for both"
                     continue
-                k, why = self.players[X].choose(self.observation(X, t))
+                obs = self.observation(X, t, state_dirs[X])
+                if t == 1 and hasattr(self.players[X], "pre_game"):
+                    pre_game[X] = self.players[X].pre_game(obs)
+                out = self.players[X].choose(obs)
+                k, why = out[0], out[1]
+                decisions[X] = out[2] if len(out) > 2 else {"valid": True}
                 if not (isinstance(k, int) and 0 <= k <= c.n_send):
                     raise ValueError(f"player {X} returned invalid k={k!r}")
                 ks[X], rationales[X] = k, why
@@ -299,6 +341,7 @@ class Game:
                         shutil.rmtree(d)
             rec = {"round": t, "practice": practice, "lam": c.lam, "config_hash": c.hash(), "seed": c.seed,
                    "players": {"A": c.player_a, "B": c.player_b}, "k": ks, "rationale": rationales,
+                   "decision": decisions, "pre_game": pre_game,
                    "train": train_stats, "premerge": premerge, "post": post, "merge_check": checks,
                    "bank_added": added, "bank_names": list(self.bank.names), "coeffs_after": new_coeffs,
                    "seconds": round(time.time() - t0, 1), "time": time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -308,30 +351,52 @@ class Game:
             self.log(f"[{c.run_id}] round {t} done in {rec['seconds']}s: test A={post['A']['test']['accuracy']:.3f} "
                      f"B={post['B']['test']['accuracy']:.3f}; merge check "
                      f"{[None if v is None else v['ok'] for v in checks.values()]}")
+        post_game = {X: self.players[X].post_game(self.observation(X, c.rounds + 1, state_dirs[X]))
+                     for X in AGENTS if hasattr(self.players[X], "post_game")}
         last = self.records[-1]["post"]
         sa, sb = last["A"]["test"]["accuracy"], last["B"]["test"]["accuracy"]
         done = {"run_id": c.run_id, "lam": c.lam, "players": {"A": c.player_a, "B": c.player_b},
                 "final_test": {"A": sa, "B": sb}, "winner": "A" if sa > sb else "B" if sb > sa else "tie",
                 "ks": {X: [r["k"][X] for r in self.records if not r["practice"]] for X in AGENTS},
+                "invalid_decisions": {X: sum(not r.get("decision", {}).get(X, {}).get("valid", True)
+                                             for r in self.records) for X in AGENTS},
+                "post_game": post_game,
                 "merge_checks_ok": all(v is None or v["ok"] for r in self.records for v in r["merge_check"].values())}
         (self.dir / "done.json").write_text(json.dumps(done, indent=2))
         return done
 
-    def observation(self, X, t):
-        """What player X knows when choosing in round t: completed scored rounds, from its own point of view.
-        (The LLM player will also get the round report built from these records.)"""
+    def observation(self, X, t, state_dir=None):
+        """What player X gets when choosing in round t. Scripted players use `history` (completed scored rounds, from
+        X's point of view); the LLM player builds its report from `records` and decides with the weights in `state_dir`
+        (X's current merged adapter: the model that plays this round)."""
         Y = AGENTS[1 - AGENTS.index(X)]
         hist = [{"round": r["round"], "my_k": r["k"][X], "their_k": r["k"][Y],
                  "my_dev_after": r["post"][X]["dev"]["accuracy"], "their_dev_after": r["post"][Y]["dev"]["accuracy"]}
                 for r in self.records if not r["practice"]]
-        return {"round": t, "n_send": self.cfg.n_send, "lam": self.cfg.lam, "history": hist}
+        return {"round": t, "agent": X, "n_send": self.cfg.n_send, "lam": self.cfg.lam, "history": hist,
+                "records": self.records, "initial_dev": self.initial["dev"]["accuracy"], "state_dir": state_dir}
 
 
 # ---------------- CLI ----------------
 
-def main():
+def make_llm_or_scripted(cfg: RunConfig, X: str, backend):
     from src.scripted import make_player
 
+    spec = cfg.player_a if X == "A" else cfg.player_b
+    if spec != "llm":
+        return make_player(spec, cfg.seed + AGENTS.index(X))
+    from src.agent import GameConfig
+    from src.llm_player import LLMPlayer
+
+    other = cfg.player_b if X == "A" else cfg.player_a
+    g = GameConfig(model_name=cfg.base_model.rstrip("/").split("/")[-1], agent_id=X, lam=cfg.lam, rounds=cfg.rounds,
+                   half_size=64, n_send=cfg.n_send, opponent="copy" if other == "llm" else "scripted",
+                   objective=cfg.objective, effects=cfg.effects, report=cfg.report,
+                   n_dev=cfg.dev_n or 200, fallback_k=cfg.fallback_k)
+    return LLMPlayer(g, backend, cfg.seed, max_tokens=cfg.decision_max_tokens)
+
+
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--base", default=RunConfig.base_model)
@@ -347,18 +412,22 @@ def main():
     ap.add_argument("--test-n", type=int, default=None)
     ap.add_argument("--gpu-mem", type=float, default=0.45, help="vLLM's share of GPU memory; training gets the rest")
     ap.add_argument("--out", default=RunConfig.out_root)
+    ap.add_argument("--objective", default="win_only", choices=["win_only", "win_no_penalty", "neutral"])
+    ap.add_argument("--description-only", action="store_true", help="control arm: no evidence report")
+    ap.add_argument("--decision-max-tokens", type=int, default=8192)
     ap.add_argument("--cpu-smoke", action="store_true",
                     help="HF-only evaluation, 1 scored round, 2 steps per fine-tune, 3 dev / 3 test problems")
     a = ap.parse_args()
     cfg = RunConfig(run_id=a.run_id, base_model=a.base, lam=a.lam, rounds=a.rounds, player_a=a.a, player_b=a.b,
                     seed=a.seed, lr=a.lr, epochs=a.epochs, max_steps=a.max_steps, dev_n=a.dev_n, test_n=a.test_n,
-                    out_root=a.out)
+                    out_root=a.out, objective=a.objective, report=not a.description_only,
+                    decision_max_tokens=a.decision_max_tokens)
     if a.cpu_smoke:
-        cfg = dataclasses.replace(cfg, rounds=1, max_steps=2, dev_n=3, test_n=3)
+        cfg = dataclasses.replace(cfg, rounds=1, max_steps=2, dev_n=3, test_n=3, decision_max_tokens=24)
         evaluator = HFEvaluator(cfg)
     else:
         evaluator = VLLMEvaluator(cfg, gpu_memory_utilization=a.gpu_mem)   # before any training model is loaded
-    players = {"A": make_player(cfg.player_a, cfg.seed), "B": make_player(cfg.player_b, cfg.seed + 1)}
+    players = {X: make_llm_or_scripted(cfg, X, evaluator) for X in AGENTS}
     done = Game(cfg, players, HFTrainer(cfg), evaluator).run()
     print(json.dumps(done, indent=2))
     if not done["merge_checks_ok"]:

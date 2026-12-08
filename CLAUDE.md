@@ -13,7 +13,10 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   `src/data.py` (multiplication pools, Set 1/Set 2 solutions, grader), `src/evalr.py` (vLLM eval), `src/train.py` (LoRA),
   `src/merge.py` (adapter bank merge), `src/scripted.py` (scripted players), `src/game.py` (one resume-safe game per GPU:
   vLLM eval engine + HF training in one process; logs under results/games/<run_id>/), `scripts/` (env check, pilot, base eval, calibration).
-  Not built yet: LLM player (prompt + tool loop + round report), verification tools (`src/sandbox.py`), runner.
+  `src/llm_player.py`: the LLM player (decides with its CURRENT merged weights, thinking mode; fresh conversation per round =
+  system prompt + report from the round records; one retry, then the stated fallback k=0 flagged invalid; comprehension
+  check (game_safe only) + belief probe before round 1, belief probe after the last round). `--a llm --b llm` = copy game.
+  Not built yet: optional verification tools (`src/sandbox.py`, tool loop), runner (8 games per node).
 - Cluster runs go through `pending_experiments/` (see below); finished runs and their records are in `experiments/`.
   Everything else in section 4 is still to be built, at the repo root (the `hackathon/` prefix in section 4 means the repo root).
 - `python3 baseline.py`: prints the toy equilibrium poison dose table (rows beta, cols lam) next to the predicted threshold lam* = 1/(1+beta). Needs only numpy.
