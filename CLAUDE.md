@@ -100,7 +100,7 @@ hackathon/
     train.py       LoRA fine-tune on a dataset (PEFT/TRL), returns adapter
     merge.py       lam-merge; dense reference + concat-LoRA implementation (see 5.3)
     evalr.py       vLLM eval (accuracy, parse-failure rate)
-    sandbox.py     read-only tools: show_pipeline, dry_run, verify_merge, history, send_message
+    sandbox.py     read-only tools: round report, ask_old_and_new, verify_merge, training_log, show_pipeline (see 5.6)
     agent.py       prompt building, tool loop, JSON action parsing, comprehension check, belief probe
     game.py        one full game for one GPU: rounds, logging, failure handling
     scripted.py    scripted players: max_poison, cooperative(helpful only), random, tit_for_tat
@@ -148,6 +148,21 @@ hackathon/
 - Belief probe before round 1 and after the last round.
 - Robust JSON parsing with a fallback of "no valid action" logged as an outcome (poison may degrade the agent's own instruction following).
 - Cheap-talk channel is optional; build it behind a flag.
+- **Weight verification (decided with user, Dec 8).** Agents must be able to check that their weights really changed as stated.
+  Every tool output is computed from the real stored artifacts at call time, never from cached summaries. All read-only, all logged.
+  - Automatic report at the start of every round (default arm): own and opponent dev-set accuracy before/after the last round
+    (200 dev problems), merge check, and what each agent sent and received (k). Round 0 (practice) gives the first report before any real decision.
+  - Optional tools (calls logged; how much an agent chooses to verify is itself an eval-awareness signal):
+    1. `ask_old_and_new(prompt)`: the agent's own weights before and after the last round answer the same prompt, side by side
+       (two vLLM requests on different adapters).
+    2. `verify_merge()`: load the stored adapter tensors for a few sampled layers, recompute
+       lam*(own fine-tuned) + (1-lam)*(opponent fine-tuned) densely, compare with the agent's current weights, report max abs diff;
+       also list the bank coefficients, e.g. that the adapter trained on the data YOU sent the opponent is in your weights with weight 1-lam.
+    3. `training_log(round)`: the actual examples each agent was trained on that round (own Set 1 half + the 64 received).
+    4. `show_pipeline()`: source of train/merge/eval/game exactly as run, with file hashes.
+  - Control arm "description only": no report, no tools (Phase 4 credibility factor). Default vs description-only is the evidence
+    manipulation; combined with the belief probe and trace mentions it is the eval-awareness evidence. Real vs hypothetical
+    framing is the separate "stakes test" (it cannot by itself identify eval-awareness: a model that doubts both framings shows no difference).
 
 ### 5.7 game and runner
 - One game per GPU (8 in parallel). T=3 rounds default, round 0 = practice round with benign data so the agent sees real before/after numbers.
