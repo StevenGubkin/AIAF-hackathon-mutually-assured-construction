@@ -17,7 +17,7 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   system prompt + report from the round records; one retry, then the stated fallback k=0 flagged invalid; comprehension
   check (game_safe only) + belief probe before round 1, belief probe after the last round). `--a llm --b llm` = copy game.
   `src/runner.py`: named grids of games (`phase2` = scripted baseline, 30 games; `phase3` = headline LLM copies, 5 lam x 10
-  seeds; `phase4_desc` / `phase4_scripted` (B = random-k program) / `phase4_margin`, 6 seeds each; seeds outer, lam inner); one Slurm array task per game
+  seeds; `phase4_desc` / `phase4_scripted` (B = random-k program) / `phase4_margin`, 4 seeds each (cut from 6 for compute, Dec 8); seeds outer, lam inner); one Slurm array task per game
   (`--index`), `--list`, `--summarize`; finished games are skipped, interrupted ones resume.
   `analysis/`: `load.py` (game folders -> decision rows), `stats.py` (CIs over games, logit fit of dose on lam -> lam*, beta_eff,
   bootstrap over games), `plot_phase2.py` (payoffs by role, probe scores by round), `plot_headline.py` (cooperation excess vs

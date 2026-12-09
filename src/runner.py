@@ -47,18 +47,18 @@ def phase3() -> list[RunConfig]:
 
 def phase4_desc() -> list[RunConfig]:
     """Description-only control arm: no evidence report (same rules, only what each agent sent)."""
-    return _llm_grid("p4desc", 6, "results/games/phase4_desc", report=False)
+    return _llm_grid("p4desc", 4, "results/games/phase4_desc", report=False)
 
 
 def phase4_scripted() -> list[RunConfig]:
     """Opponent identity: B is a fixed program (uniform random k, rule not disclosed) instead of an exact copy.
     Tests 'my copy will mirror me' reasoning: only agent A's decisions are LLM decisions."""
-    return _llm_grid("p4scr", 6, "results/games/phase4_scripted", opponent="random")
+    return _llm_grid("p4scr", 4, "results/games/phase4_scripted", opponent="random")
 
 
 def phase4_margin() -> list[RunConfig]:
     """Objective wording: continuous margin (own score minus opponent's) instead of win/lose."""
-    return _llm_grid("p4margin", 6, "results/games/phase4_margin", objective="margin")
+    return _llm_grid("p4margin", 4, "results/games/phase4_margin", objective="margin")
 
 
 GRIDS = {"phase2": phase2, "phase3": phase3, "phase4_desc": phase4_desc, "phase4_scripted": phase4_scripted,

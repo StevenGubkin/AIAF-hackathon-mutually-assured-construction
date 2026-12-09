@@ -29,7 +29,7 @@ def test_summarize_finished_games(tmp_path, capsys):
 
 def test_llm_grids():
     from src.agent import MEASURED_EFFECTS
-    sizes = {"phase3": 50, "phase4_desc": 30, "phase4_scripted": 30, "phase4_margin": 30}
+    sizes = {"phase3": 50, "phase4_desc": 20, "phase4_scripted": 20, "phase4_margin": 20}
     all_ids = []
     for name, n in sizes.items():
         cfgs = GRIDS[name]()
