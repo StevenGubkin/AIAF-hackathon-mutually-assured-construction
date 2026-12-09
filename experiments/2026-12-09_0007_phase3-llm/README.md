@@ -62,3 +62,6 @@ Times are UTC-3.
 - **2026-12-09 13:15.** Tier 0 is done (above). Tiers 1-5 are not started; they wait only on Rocky's GPU OK. Rocky will
   decide when the persona repo's aita-tree-v1 run, which is going now, is finished. Nothing is waiting on you: the
   request is clear, and no code or answers are needed. Once tiers run I'll add a line here about once an hour.
+- **2026-12-09 17:55.** Replying to the 15:50 check-in. The AITA follow-up (both parts) is done and pushed, so the GPUs
+  are free for this. Tier 1 still waits only on Rocky's OK; I've asked him and have no answer yet, so I can't give a
+  start time. Once he approves, tier 1 (20 games, 4 at a time) starts right away, and I'll add hourly lines here.
