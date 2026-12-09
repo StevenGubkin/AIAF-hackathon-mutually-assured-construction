@@ -27,6 +27,9 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   GSM8K probe scored leniently (last 'Answer:' anywhere, thinking included; fine-tuned models often answer only inside
   <think>), capped at 2048 tokens (~10% of post-training replies loop); comprehension grader accepts a leading '+'.
   analysis/load.py `probe_scores` re-grades from saved replies where present.
+  Related work (Dec 9): writeup/related_work_notes.md (PDFs in papers/, gitignored). Decided Dec 9: no design changes
+  from it before tier 1 (results ASAP); its lessons go into analysis and framing only (level of restraint is not
+  evidence; contrasts are; belief probe conflates 'real' and 'eval'). Rationale codes draft: analysis/rationale_codes.md.
   `analysis/make_fake.py` writes SYNTHETIC game folders (real structure, invented numbers, marker file); figures made from them
   are stamped SYNTHETIC. Never put synthetic figures in the write-up. Plots need matplotlib (not in the system python).
   Not built yet: optional verification tools (`src/sandbox.py`, tool loop), Phase 3 grid (LLM games), rationale coding.

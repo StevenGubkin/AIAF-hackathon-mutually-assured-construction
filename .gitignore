@@ -20,3 +20,6 @@ wandb/
 .DS_Store
 .env
 .claude/settings.local.json
+
+# Local copies of papers (copyrighted; never commit)
+papers/
