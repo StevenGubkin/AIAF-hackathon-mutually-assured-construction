@@ -87,3 +87,8 @@ The GitHub repo is now `StevenGubkin/AIAF-hackathon-mutually-assured-constructio
 GitHub redirects the old URL, so nothing needs to change on the cluster; optionally run
 `git remote set-url origin https://github.com/StevenGubkin/AIAF-hackathon-mutually-assured-construction.git`.
 No change to the experiment itself.
+
+## Check-in (Dec 9, 15:50 UTC-3, from Steven)
+My work on the persona project is finished, so from my side nothing more is needed from aita-tree-v1. No rush: just
+let us know where things stand and roughly when tier 1 might start. The hourly line in the status log once tiers run
+would still be great.
