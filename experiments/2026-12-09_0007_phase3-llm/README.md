@@ -54,3 +54,11 @@ Final test: A 0.773, B 0.790; winner B.
 - `games/p3_lam0.75_s0/`: `config.json`, `initial.json`, `rounds.jsonl` (replies and thinking), `done.json`,
   `evals/probes_*.jsonl`.
 - `slurm_out/mam-p3-step0-26066.out`: progress bars and vLLM INFO/WARNING lines removed.
+
+## Status log
+
+Times are UTC-3.
+
+- **2026-12-09 13:15.** Tier 0 is done (above). Tiers 1-5 are not started; they wait only on Rocky's GPU OK. Rocky will
+  decide when the persona repo's aita-tree-v1 run, which is going now, is finished. Nothing is waiting on you: the
+  request is clear, and no code or answers are needed. Once tiers run I'll add a line here about once an hour.
