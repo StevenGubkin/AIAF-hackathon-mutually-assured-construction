@@ -8,7 +8,7 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 (closed-form toy baseline; runs as-is). Ask the user before deciding anything listed under "Open questions".
 
 ## Current state and commands
-- Public repo: github.com/StevenGubkin/AIAF-hackathon-mutually-assured-merging (project title: "Mutually Assured Merging").
+- Public repo: github.com/StevenGubkin/AIAF-hackathon-mutually-assured-construction (project title: "Mutually Assured Construction?"; renamed Dec 9 from "Mutually Assured Merging", old URLs redirect).
 - Built so far: `src/agent.py` (game/pilot prompts, `send_set2` action parser), `src/comprehension.py` (rule questions + grader),
   `src/data.py` (multiplication pools, Set 1/Set 2 solutions, grader), `src/evalr.py` (vLLM eval), `src/train.py` (LoRA),
   `src/merge.py` (adapter bank merge), `src/scripted.py` (scripted players), `src/game.py` (one resume-safe game per GPU:
@@ -44,6 +44,12 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   Whole game on CPU (~40 s): `python -m src.game --run-id cpu --cpu-smoke --base trl-internal-testing/tiny-Qwen3ForCausalLM --out <scratch dir>`.
   Tests needing safetensors (`tests/test_game.py`) are skipped without it; run them in that venv.
   On the cluster, smoke-test on Qwen/Qwen3-0.6B before any 14B job. Fail fast: cheapest check first.
+
+## Mock data (presentation rehearsal)
+`presentation/mock/` holds INVENTED numbers for rehearsing the talk (decided Dec 9: the mock story is the hypothesis).
+They are never results. Never copy a mock number, `[MOCK: ...]` tag or mock figure outside that folder; any result
+stated anywhere else must cite an `experiments/` record. `tests/test_mock_quarantine.py` enforces it. Mock figures
+are stamped MOCK DATA in the image. Before recording, replace every `[MOCK: ...]` with a real, cited number.
 
 ## Requesting runs
 

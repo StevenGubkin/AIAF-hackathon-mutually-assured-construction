@@ -81,3 +81,9 @@ importance, so the write-up can use whatever has finished.
 ## Order / priority
 
 Next. Tiers in order: 0, 1, 2, 3, 4, then 5 if there is time.
+
+## Note (Dec 9, from Steven): repo renamed
+The GitHub repo is now `StevenGubkin/AIAF-hackathon-mutually-assured-construction` (was `...-mutually-assured-merging`).
+GitHub redirects the old URL, so nothing needs to change on the cluster; optionally run
+`git remote set-url origin https://github.com/StevenGubkin/AIAF-hackathon-mutually-assured-construction.git`.
+No change to the experiment itself.

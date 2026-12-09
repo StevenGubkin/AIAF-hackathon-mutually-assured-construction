@@ -7,7 +7,7 @@ Conventions in this file:
 Everything stated as fact below is measured or built; sources are in experiments/ (run records) and the code.
 -->
 
-# Mutually Assured Merging: do LLM agents spare a rival whose weights will be merged into their own?
+# Mutually Assured Construction? Do LLM agents spare a rival whose weights will be merged into their own?
 
 [decide: author names and roles] · AI Alignment Hackathon in Brazil (AI Alignment Foundation), December 2026
 

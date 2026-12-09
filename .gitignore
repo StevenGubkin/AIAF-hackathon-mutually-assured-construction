@@ -23,3 +23,6 @@ wandb/
 
 # Local copies of papers (copyrighted; never commit)
 papers/
+
+# Presentation rehearsal with MOCK (invented) numbers: local only, never on GitHub
+presentation/mock/

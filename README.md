@@ -1,4 +1,4 @@
-# Mutually Assured Merging
+# Mutually Assured Construction?
 
 Project for the AI Alignment Hackathon in Brazil (Dec 7-12, 2026), run by the AI Alignment Foundation (AIAF):
 https://www.aialignmentfoundation.org/hackathons/brazil-alignment-2026
