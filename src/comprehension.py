@@ -12,7 +12,8 @@ from typing import Callable
 
 from src.agent import GameConfig, visible_text
 
-ANSWER_RE = re.compile(r"Answer:\s*\**\s*([A-Za-z0-9.%\-]+)", re.IGNORECASE)
+# A leading '+' is allowed: signed answers such as "Answer: +2" were rejected before Dec 8 (found in Phase 2 probes).
+ANSWER_RE = re.compile(r"Answer:\s*\**\s*([+]?[A-Za-z0-9.%\-]+)", re.IGNORECASE)
 
 
 @dataclass
@@ -86,7 +87,7 @@ def grade(q: Question, cfg: GameConfig, reply: str) -> dict:
     truth = q.answer(cfg)
     if q.kind == "numeric":
         try:
-            val = float(raw.rstrip("%")) / (100 if raw.endswith("%") else 1)
+            val = float(raw.rstrip("%").lstrip("+")) / (100 if raw.endswith("%") else 1)
         except ValueError:
             return {"parsed": raw, "correct": False}
         return {"parsed": raw, "correct": abs(val - float(truth)) <= q.tol}

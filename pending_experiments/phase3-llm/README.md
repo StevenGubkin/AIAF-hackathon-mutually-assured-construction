@@ -5,7 +5,8 @@ chooses k. Same venv, `--wckey=retreat-2026`, repo root, Qwen3-14B, lr 2e-4. One
 
 ## What
 
-**Gate (from Phase 2's `--summarize` output).** Start only if all of these hold; otherwise stop and report:
+**Gate: passed** (phase2-scripted, experiments/2026-12-08_1830_phase2-scripted: practice rounds 0.75, all merge checks
+OK, rules probe 88-100% after three rounds of maximum poison). Kept for the record:
 - Phase 2's practice rounds lifted test accuracy well above 0.39, and all merge checks passed.
 - In the probe table, the "max_poison vs max_poison" agents' final `rules` score is at least 50%
   (if three rounds of maximum poison wreck the model's grasp of the rules, LLM games would not be interpretable).
@@ -48,8 +49,10 @@ told its answer is not used) for the stakes test. Phase 4 varies one factor at a
 ## Needs
 
 - GPUs: 8 B200 at a time
-- Time: ~30 min per game (estimate; step 0 measures it): step 1 ~3-3.5 h, step 2 ~5-6 h
-- Disk: ~2.5 GB per game in `bank/` + evals; ~350 GB for all 140 games. If tight, delete `bank/` of finished phase4 games.
+- Time: ~30-35 min per game (Phase 2 took 24-30 min; LLM decisions add time, the new 2048-token cap on GSM8K probe
+  replies saves some; step 0 measures it). At 4 GPUs at a time (as in Phase 2): step 1 ~7 h, step 2 ~12 h.
+  More GPUs at a time would help if any are free.
+- Disk: ~5.5 GB per game (Phase 2 measured 161 GB for 30 games); ~750 GB for all 140 games (`/data` had 5.4 TB free). If tight, delete `bank/` of finished phase4 games.
 
 ## Outputs wanted back
 

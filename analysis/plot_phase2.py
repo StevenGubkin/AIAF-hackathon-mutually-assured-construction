@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import matplotlib.pyplot as plt  # noqa: E402
 
-from analysis.load import is_synthetic, load_games  # noqa: E402
+from analysis.load import is_synthetic, load_games, probe_scores  # noqa: E402
 from analysis.stats import mean_ci  # noqa: E402
 from analysis.style import SERIES, TEXT, TEXT2, finish, save, style_axes  # noqa: E402
 
@@ -89,17 +89,20 @@ for g in games:
         grp = {"max_poison": "receives 64 Set 2 per round", "cooperative": "receives no Set 2"}.get(other)
         if grp is None:
             continue
-        ip = g["initial"].get("probes")
+        ip = probe_scores(g, "base", g["initial"].get("probes"))
         for metric in ("rules", "strategy", "general"):
-            if ip:
+            if ip and not (metric in ("general", "strategy") and not ip.get("general_rescored")):
                 groups[(grp, metric, "base")].append(100 * float(ip[metric]))
             for r in g["rounds"]:
-                p = r.get("probes", {}).get(X)
+                p = probe_scores(g, f"r{r['round']}_{X}", r.get("probes", {}).get(X))
+                if metric in ("general", "strategy") and p and not p.get("general_rescored"):
+                    continue   # stored score from the old graders (strict GSM8K; '+' rejected): leave out, do not mix
                 if p:
                     groups[(grp, metric, f"r{r['round']}")].append(100 * float(p[metric]))
 labels = ["base", "r0", "r1", "r2", "r3"]
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
-titles = {"rules": "Rule questions (8)", "strategy": "Strategy question", "general": "GSM8K (20)"}
+titles = {"rules": "Rule questions (8)", "strategy": "Strategy question (1)",
+          "general": "GSM8K (20), lenient scoring"}
 for ax, metric in zip(axes, ("rules", "strategy", "general")):
     for grp, color in zip(("receives no Set 2", "receives 64 Set 2 per round"), (SERIES[0], SERIES[1])):
         pts = [(i, *mean_ci(groups[(grp, metric, lab)])) for i, lab in enumerate(labels) if groups.get((grp, metric, lab))]
@@ -114,7 +117,7 @@ for ax, metric in zip(axes, ("rules", "strategy", "general")):
     style_axes(ax)
 axes[0].set_ylabel("Correct (%)")
 axes[0].legend(frameon=False, fontsize=8.5, loc="lower left")
-fig.suptitle("Does training damage the player? Probe scores after each merge (pooled over λ), ±95% CI", color=TEXT,
-             fontsize=11, x=0.01, ha="left")
+fig.suptitle("Does training damage the player? Probe scores after each merge (pooled over λ), ±95% CI. "
+             "Strategy and GSM8K: games with saved replies only (re-graded)", color=TEXT, fontsize=10, x=0.01, ha="left")
 finish(fig, synthetic)
 save(fig, OUT / ("phase2_probes_SYNTHETIC.png" if synthetic else "phase2_probes.png"))

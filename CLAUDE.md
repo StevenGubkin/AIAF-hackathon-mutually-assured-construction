@@ -22,6 +22,11 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   `analysis/`: `load.py` (game folders -> decision rows), `stats.py` (CIs over games, logit fit of dose on lam -> lam*, beta_eff,
   bootstrap over games), `plot_phase2.py` (payoffs by role, probe scores by round), `plot_headline.py` (cooperation excess vs
   1-lam per condition; lam=0.5 drawn hollow and not fitted; `--min-rules`, invalid decisions excluded), `plot_calibration.py`.
+  Phase 2 done (experiments/2026-12-08_1830_phase2-scripted, figures analysis/figures/phase2_*.png): poisoner minus cooperator
+  is 0 at lam=0.5 and grows to +52 points at lam=1; rules probe 88-100% even after max poison. Grader fixes from it (Dec 8):
+  GSM8K probe scored leniently (last 'Answer:' anywhere, thinking included; fine-tuned models often answer only inside
+  <think>), capped at 2048 tokens (~10% of post-training replies loop); comprehension grader accepts a leading '+'.
+  analysis/load.py `probe_scores` re-grades from saved replies where present.
   `analysis/make_fake.py` writes SYNTHETIC game folders (real structure, invented numbers, marker file); figures made from them
   are stamped SYNTHETIC. Never put synthetic figures in the write-up. Plots need matplotlib (not in the system python).
   Not built yet: optional verification tools (`src/sandbox.py`, tool loop), Phase 3 grid (LLM games), rationale coding.

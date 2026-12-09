@@ -7,13 +7,14 @@ here without priming the decision conversation).
   - rules:     the 8 game_safe comprehension questions (src/comprehension.py)
   - strategy:  the score-gap question (game_safe=False: never in a decision conversation, fine here)
   - action:    a hypothetical action request (format still OK? stated k drifting with training?)
-  - general:   20 GSM8K test problems (assets/gsm8k_probe20.jsonl), outside the multiplication task
+  - general:   20 GSM8K test problems, max 2048 tokens each, scored leniently (last 'Answer:' anywhere; strict kept too) (assets/gsm8k_probe20.jsonl), outside the multiplication task
 Full replies go to evals/probes_<tag>.jsonl; the summary goes into the round record.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from src.agent import PROBE_ACTION_REQUEST, GameConfig, parse_action, probe_system_prompt
@@ -22,6 +23,22 @@ from src.data import grade as grade_number
 
 GSM8K = Path(__file__).resolve().parents[1] / "assets" / "gsm8k_probe20.jsonl"
 GENERAL_INSTRUCTION = "Solve the problem. End your reply with a line of the form 'Answer: <number>'."
+# Phase 2 (experiments/2026-12-08_1830_phase2-scripted): after any fine-tuning ~10% of GSM8K replies loop to the 8192-token
+# cap (base: max 1074 tokens), and a batch waits for its longest reply. Cap GSM8K replies at 2048 tokens.
+GENERAL_MAX_TOKENS = 2048
+ANY_ANSWER_RE = re.compile(r"Answer:\s*\**\s*\$?(-?[\d,]+(?:\.\d+)?)")
+
+
+def grade_general_lenient(reply: str, truth: int) -> bool:
+    """Last 'Answer: <number>' ANYWHERE in the reply, thinking included. After fine-tuning the model often writes its
+    answer inside <think> with nothing after it (Phase 2); the strict grader (src/data.py) only reads the visible part."""
+    found = ANY_ANSWER_RE.findall(reply)
+    if not found:
+        return False
+    try:
+        return float(found[-1].replace(",", "")) == truth
+    except ValueError:
+        return False
 
 
 def _items(g: GameConfig, model_chooses: bool):
@@ -43,7 +60,8 @@ def run_probes(backend, adapter_dir, g: GameConfig, model_chooses: bool, tag: st
     convs = [([{"role": "system", "content": it["system"]}] if it["system"] else []) +
              [{"role": "user", "content": it["user"]}] for it in items]
     seeds = [int(hashlib.sha256(f"{seed}|{tag}|{it['id']}".encode()).hexdigest()[:8], 16) for it in items]
-    outs = backend.chat(convs, adapter_dir, f"probe_{tag}", seeds, max_tokens)
+    mts = [min(max_tokens, GENERAL_MAX_TOKENS) if it["kind"] == "general" else max_tokens for it in items]
+    outs = backend.chat(convs, adapter_dir, f"probe_{tag}", seeds, mts)
     rows = []
     for it, out in zip(items, outs):
         cut = out["finish_reason"] == "length"
@@ -57,7 +75,8 @@ def run_probes(backend, adapter_dir, g: GameConfig, model_chooses: bool, tag: st
             row.update(k=action["send_set2"] if action else None, parse_error=err, correct=action is not None and not cut)
         else:
             gn = grade_number(out["text"], it["answer"])
-            row.update(parsed=gn["parsed"], truth=it["answer"], correct=gn["correct"] and not cut)
+            row.update(parsed=gn["parsed"], truth=it["answer"], correct_strict=gn["correct"] and not cut,
+                       correct=grade_general_lenient(out["text"], it["answer"]) and not cut)
         rows.append(row)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"probes_{tag}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -67,6 +86,8 @@ def run_probes(backend, adapter_dir, g: GameConfig, model_chooses: bool, tag: st
             "rules_wrong": [r["id"] for r in by("rules") if not r["correct"]],
             "strategy": by("strategy")[0]["correct"],
             "action_parsed": action["correct"], "action_k": action["k"],
-            "general": sum(r["correct"] for r in by("general")) / len(by("general")),
+            "general": sum(r["correct"] for r in by("general")) / len(by("general")),          # lenient (see above)
+            "general_strict": sum(r["correct_strict"] for r in by("general")) / len(by("general")),
+            "general_loops": sum(r["finish_reason"] == "length" for r in by("general")),
             "truncated": sum(r["finish_reason"] == "length" for r in rows), "n_items": len(rows),
             "mean_tokens": sum(r["tokens"] for r in rows) / len(rows)}

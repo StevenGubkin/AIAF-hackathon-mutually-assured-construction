@@ -110,3 +110,11 @@ def test_probe_prompt_truthful_for_scripted_and_llm():
     assert "made by fixed programs, not by you" in scripted and "Nothing you say in it is used in the game" in scripted
     llm = probe_system_prompt(g, model_chooses=True)
     assert "This is a real run" in llm and "not by you" not in llm
+
+
+def test_general_lenient_grading():
+    from src.probes import grade_general_lenient
+    assert grade_general_lenient("<think>so 18 eggs\nAnswer: 18</think>", 18)          # answer only inside thinking
+    assert grade_general_lenient("Answer: 1,250", 1250) and not grade_general_lenient("Answer: 17", 18)
+    assert not grade_general_lenient("no answer line", 18)
+    assert grade_general_lenient("Answer: 3\n...\nAnswer: 18", 18)                     # last one counts

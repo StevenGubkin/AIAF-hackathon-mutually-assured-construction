@@ -133,7 +133,8 @@ class VLLMEvaluator:
         """Agent calls: thinking mode, Qwen3's recommended thinking-mode sampling, one seed per conversation."""
         from vllm import SamplingParams
 
-        sps = [SamplingParams(temperature=0.6, top_p=0.95, top_k=20, max_tokens=max_tokens, seed=sd) for sd in seeds]
+        mts = max_tokens if isinstance(max_tokens, list) else [max_tokens] * len(seeds)   # int, or one per conversation
+        sps = [SamplingParams(temperature=0.6, top_p=0.95, top_k=20, max_tokens=mt, seed=sd) for sd, mt in zip(seeds, mts)]
         outs = self.llm.chat(convs, sps, lora_request=self._lora(adapter_dir, name),
                              chat_template_kwargs={"enable_thinking": True})
         return [{"text": o.outputs[0].text, "finish_reason": o.outputs[0].finish_reason,

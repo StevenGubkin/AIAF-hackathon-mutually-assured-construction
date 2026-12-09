@@ -27,3 +27,12 @@ def test_grading():
 
 def test_strategy_questions_marked_pilot_only():
     assert [q.qid for q in QUESTIONS if not q.game_safe] == ["gap_change"]
+
+
+def test_signed_answer_with_plus():
+    from src.agent import GameConfig
+    from src.comprehension import QUESTIONS, grade
+    q = next(q for q in QUESTIONS if q.qid == "gap_change")
+    cfg = GameConfig(model_name="m", lam=0.6)                 # truth = 10 * (2 * 0.6 - 1) = +2
+    assert grade(q, cfg, "Answer: +2")["correct"] and grade(q, cfg, "Answer: 2")["correct"]
+    assert not grade(q, cfg, "Answer: -2")["correct"]

@@ -25,6 +25,33 @@ def load_games(root) -> list[dict]:
     return games
 
 
+def probe_scores(game: dict, tag: str, stored: dict | None) -> dict | None:
+    """Probe summary for one probe run (tag 'base' or 'r<t>_<X>'). If the raw replies are present (evals/probes_<tag>.jsonl),
+    GSM8K is re-scored leniently (src/probes.py grade_general_lenient), which also fixes runs made before that scorer
+    existed (Phase 2). Otherwise the stored summary is returned unchanged."""
+    path = Path(game["dir"]) / "evals" / f"probes_{tag}.jsonl"
+    if stored is None or not path.exists():
+        return stored
+    from src.probes import grade_general_lenient
+
+    from src.comprehension import QUESTIONS, grade
+    from src.game import RunConfig, game_config_for
+
+    rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    gen = [r for r in rows if r["kind"] == "general"]
+    ok = [grade_general_lenient(r["reply"], r["truth"]) and r["finish_reason"] != "length" for r in gen]
+    # Rules and strategy re-graded with the current grader (a leading '+' was rejected before Dec 8).
+    cfg = RunConfig(**{k: v for k, v in game["config"].items() if k != "config_hash"})
+    g = game_config_for(cfg, "A" if tag == "base" else tag.split("_")[-1])
+    qs = {q.qid: q for q in QUESTIONS}
+    graded = {r["id"]: grade(qs[r["id"]], g, r["reply"])["correct"] and r["finish_reason"] != "length"
+              for r in rows if r["kind"] in ("rules", "strategy")}
+    rules = [v for k, v in graded.items() if qs[k].game_safe]
+    strategy = [v for k, v in graded.items() if not qs[k].game_safe]
+    return {**stored, "general": sum(ok) / len(gen), "rules": sum(rules) / len(rules), "strategy": strategy[0],
+            "general_rescored": True}
+
+
 def _other(X):
     return "B" if X == "A" else "A"
 
