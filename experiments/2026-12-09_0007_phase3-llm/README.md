@@ -68,3 +68,5 @@ Times are UTC-3.
 - **2026-12-09 18:05.** Rocky approved tier 1. Submitted as Slurm array 28505 (`--array=0-19%4`, 1 B200, 16 CPUs,
   128 GB, 1 h 30 min limit per game; index 2 is already done and will be skipped). Code at `6edd428` (no code change
   since tier 0). Rocky's other jobs share the 8-GPU cap, so starts may lag. Hourly lines from here on.
+- **2026-12-09 19:40.** Tier 1: the first 4 games started 19:28-19:31 (queued ~1 h 20 min behind other jobs).
+  0 done / 4 running / 15 pending / 0 failed (index 2 skipped as already done). No errors in the logs so far.
