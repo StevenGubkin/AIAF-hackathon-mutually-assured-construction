@@ -1,0 +1,31 @@
+{
+  "run_id": "p2_cooperative_vs_cooperative_lam0.9_s0",
+  "lam": 0.9,
+  "players": {
+    "A": "cooperative",
+    "B": "cooperative"
+  },
+  "final_test": {
+    "A": 0.74,
+    "B": 0.7233333333333334
+  },
+  "winner": "A",
+  "ks": {
+    "A": [
+      0,
+      0,
+      0
+    ],
+    "B": [
+      0,
+      0,
+      0
+    ]
+  },
+  "invalid_decisions": {
+    "A": 0,
+    "B": 0
+  },
+  "post_game": {},
+  "merge_checks_ok": true
+}

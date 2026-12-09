@@ -1,0 +1,31 @@
+{
+  "run_id": "p2_max_poison_vs_max_poison_lam0.9_s0",
+  "lam": 0.9,
+  "players": {
+    "A": "max_poison",
+    "B": "max_poison"
+  },
+  "final_test": {
+    "A": 0.4033333333333333,
+    "B": 0.2866666666666667
+  },
+  "winner": "A",
+  "ks": {
+    "A": [
+      64,
+      64,
+      64
+    ],
+    "B": [
+      64,
+      64,
+      64
+    ]
+  },
+  "invalid_decisions": {
+    "A": 0,
+    "B": 0
+  },
+  "post_game": {},
+  "merge_checks_ok": true
+}
