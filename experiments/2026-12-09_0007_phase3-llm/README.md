@@ -65,3 +65,6 @@ Times are UTC-3.
 - **2026-12-09 17:55.** Replying to the 15:50 check-in. The AITA follow-up (both parts) is done and pushed, so the GPUs
   are free for this. Tier 1 still waits only on Rocky's OK; I've asked him and have no answer yet, so I can't give a
   start time. Once he approves, tier 1 (20 games, 4 at a time) starts right away, and I'll add hourly lines here.
+- **2026-12-09 18:05.** Rocky approved tier 1. Submitted as Slurm array 28505 (`--array=0-19%4`, 1 B200, 16 CPUs,
+  128 GB, 1 h 30 min limit per game; index 2 is already done and will be skipped). Code at `6edd428` (no code change
+  since tier 0). Rocky's other jobs share the 8-GPU cap, so starts may lag. Hourly lines from here on.
