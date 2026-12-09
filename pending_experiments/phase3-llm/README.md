@@ -7,6 +7,18 @@ If a tier's results look wrong, stop and report. Any finished prefix is a usable
 **Gate: passed** (phase2-scripted, experiments/2026-12-08_1830_phase2-scripted: practice rounds ~0.75, all merge checks
 OK, rules probe 88-100% after three rounds of maximum poison).
 
+## Status check (Dec 9, 13:00 UTC-3, from Steven)
+
+No rush and no change to the request. Just checking in:
+- Where do things stand? Is anything waiting on us (code, answers, a decision), or only on the GPU OK?
+- Anything in the request that is unclear or that you would like changed?
+
+When tiers are running, could you push a short status about once an hour? One line is plenty, e.g. appended to the
+run record (`experiments/2026-12-09_0007_phase3-llm/README.md`, a `## Status log` section): time, tier, games
+done/running/failed, anything odd. If nothing is running, no update is needed.
+
+Thank you for all the runs so far!
+
 ## What
 
 Time estimates assume ~33 min per game and 4 GPUs at a time (as in Phase 2). More GPUs at a time are welcome if free.
