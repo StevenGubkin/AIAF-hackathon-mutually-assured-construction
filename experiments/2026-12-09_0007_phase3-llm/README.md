@@ -295,3 +295,6 @@ Times are UTC-3.
   Reason: 12 of Rocky's own jobs were waiting on the shared 8-GPU cap, and `/data` was 99% full (456 GB free). The 4
   running tier 4 games finish ~09:50 and are collected as usual. The held games are released when Rocky's jobs and disk
   allow (tier 5, optional, last); I'll note it here.
+- **2026-12-10 09:55.** Rocky: the `bank/` adapters stay (nothing more will be deleted besides finished games'
+  `state/`). The held games are released automatically once none of Rocky's own jobs is waiting for GPUs: tier 4's
+  last 4 first, then tier 5.
