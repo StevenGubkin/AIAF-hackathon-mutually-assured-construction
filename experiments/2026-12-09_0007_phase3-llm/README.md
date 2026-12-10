@@ -209,3 +209,6 @@ Times are UTC-3.
   decision in total; merge checks OK. Expected end ~04:00, then tier 3 starts automatically.
 - **2026-12-10 04:15.** Tier 2 done: 30/30 OK, headline grid complete (50/50), summarized and pushed (section above).
   Tier 3 (array 28950, phase4_scripted) is pending only on the 8-GPU cap (other jobs); it starts as GPUs free.
+- **2026-12-10 04:10.** Tier 3 (28950) pending: the cluster is full and Slurm's start estimate is 11:46, so tiers 4-5
+  are unlikely to finish by morning. Disk: finished games' `state/` deleted; the 50 phase3 games keep `bank/` (97 GB in
+  total) until you say whether you need them.
