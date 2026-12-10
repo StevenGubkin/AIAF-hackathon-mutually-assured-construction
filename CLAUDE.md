@@ -48,6 +48,8 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
 ## Presentation
 `presentation/deck.html` (real deck, 16 slides), `presentation/script.md` (narration), `presentation/make_figs.py`
 (figures in `presentation/figs/` from the records). Every number on a slide cites an `experiments/` record.
+Game explorer: `site/index.html` (static; `python3 site/build_index.py` rebuilds `site/index.json`; it reads each
+game record straight from `experiments/`, so view it via `python3 -m http.server` in the repo root, then `/site/`).
 The mock rehearsal deck (invented numbers) was deleted Dec 10; `tests/test_mock_quarantine.py` still guards
 against any `[MOCK: ...]` tag reappearing in write-up, analysis or presentation files.
 

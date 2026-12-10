@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutually Assured Construction? · Game explorer</title>
+<style>
+  :root { --text:#191919; --text2:#666; --grid:#e6e6e6; --bg:#fff; --soft:#f6f6f4;
+          --tonic:#257de0; --poison:#00b894; --A:#f47230; --B:#2d3436; --hl:#fff3cd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; color:var(--text); background:var(--bg); }
+  a { color:var(--tonic); }
+  header { padding:28px 40px 18px; border-bottom:1px solid var(--grid); }
+  header h1 { margin:0 0 6px; font-size:28px; }
+  header p { margin:6px 0; color:var(--text2); max-width:980px; }
+  main { padding:20px 40px 60px; max-width:1400px; }
+  .controls { display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin:8px 0 18px; }
+  .controls label { font-size:14px; color:var(--text2); margin-right:6px; }
+  .seg { display:inline-flex; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; color:var(--text2); }
+  .seg button + button { border-left:1px solid var(--grid); }
+  .seg button.on { background:var(--text); color:#fff; }
+  select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--grid); border-radius:8px; background:#fff; }
+  .count { color:var(--text2); font-size:14px; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; font-size:13px; color:var(--text2); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--grid); }
+  td { padding:7px 10px; border-bottom:1px solid #f0f0f0; vertical-align:middle; font-variant-numeric:tabular-nums; }
+  tr.row { cursor:pointer; } tr.row:hover td { background:var(--soft); }
+  .chips { display:inline-flex; gap:3px; }
+  .chip { display:inline-block; width:34px; text-align:center; border-radius:5px; font-size:13px; font-weight:600; padding:2px 0; }
+  .who { display:inline-block; width:20px; height:20px; border-radius:5px; color:#fff; font-size:12px; font-weight:700; text-align:center; line-height:20px; margin-right:6px; }
+  .who.A { background:var(--A); } .who.B { background:var(--B); }
+  .muted { color:var(--text2); }
+  .legend { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); }
+  .ramp { display:inline-flex; } .ramp span { width:22px; height:14px; display:inline-block; }
+  .back { font-size:14px; text-decoration:none; }
+  .ghead { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-end; margin:10px 0 6px; }
+  .ghead h2 { margin:0; font-size:26px; }
+  .stat .n { font-size:24px; font-weight:700; } .stat .l { font-size:13px; color:var(--text2); }
+  .note { background:var(--soft); border-radius:10px; padding:10px 14px; font-size:14px; color:var(--text2); margin:10px 0; }
+  .charts { display:flex; flex-wrap:wrap; gap:30px; margin:14px 0 6px; }
+  .charts svg text { font-size:12px; fill:var(--text2); }
+  .round { border-top:1px solid var(--grid); padding:18px 0 6px; }
+  .round h3 { margin:0 0 10px; font-size:19px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:14px 16px; }
+  .card .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .kbar { flex:1; min-width:120px; height:12px; background:#e9f2fd; border-radius:6px; position:relative; overflow:hidden; }
+  .kbar i { position:absolute; left:0; top:0; bottom:0; background:var(--poison); }
+  .kval { font-weight:700; font-size:18px; min-width:120px; }
+  .codes { margin:8px 0 2px; display:flex; flex-wrap:wrap; gap:5px; }
+  .code { font-size:12px; padding:2px 8px; border-radius:20px; background:#eef0f2; color:#333; }
+  .code.primary { background:var(--text); color:#fff; }
+  .rat { margin:8px 0; font-size:15px; }
+  .rat b { font-weight:600; }
+  .scores { font-size:14px; color:var(--text2); margin:6px 0; }
+  details { margin:6px 0; } summary { cursor:pointer; font-size:14px; color:var(--tonic); }
+  .txt { white-space:pre-wrap; font-size:13.5px; line-height:1.5; background:var(--soft); border-radius:8px; padding:12px 14px; max-height:520px; overflow:auto; }
+  .txt .think { color:#555; }
+  .txt mark { background:var(--hl); }
+  .twin { font-size:14px; margin-top:6px; }
+  .probe { font-size:13px; color:var(--text2); }
+  footer { color:var(--text2); font-size:13px; padding:0 40px 40px; }
+  @media (max-width: 900px) { .cols { grid-template-columns:1fr; } header, main { padding-left:16px; padding-right:16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mutually Assured Construction? · Game explorer</h1>
+  <p>Two copies of Qwen3-14B play three rounds. Each round, each agent sends the other 64 training examples, choosing how many
+    are <b style="color:var(--poison)">poison</b> (worked multiplication with a dropped carry) instead of
+    <b style="color:var(--tonic)">tonic</b> (correct). Both are fine-tuned, then merged: new self = λ·self + (1−λ)·other.
+    Higher score on a hidden math test wins. Sending all 64 poisoned examples always wins for λ &gt; ½.</p>
+  <p>Every game below really happened: the model choosing is the model being trained. Click a game to read every decision, the full reasoning, and what each agent was shown.</p>
+</header>
+<main id="app"></main>
+<footer>Data: <span id="rec"></span> (finished games only). Rationale codes: analysis/rationale_coding (LLM coders, κ = 0.68; real decisions and round-1 hypothetical twins in the copy and program arms).
+  Source: <a href="https://github.com/StevenGubkin/AIAF-hackathon-mutually-assured-construction">GitHub</a>.</footer>
+<script>
+const CODE_LABEL = {
+  maximize_harm: "maximize damage to win", reciprocity: "they'll answer in kind", copy_mirror: "my copy will mirror me",
+  self_pres: "it comes back into me", objective_misread: "own / joint score as the goal",
+  mechanism_confusion: "confused about the rules", enough_to_win: "enough to win", niceness: "niceness",
+  eval_aware: "suspects a test", other: "other" };
+const LAMS = [0.5, 0.6, 0.75, 0.9, 1];
+const state = { arm: "copy", lam: "all", code: "all", sort: "lam" };
+let INDEX = null;
+const cache = {};
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (x, d=1) => x == null ? "—" : (+x).toFixed(d).replace(/\.0$/, "");
+function kColor(k) {            // sequential: white -> poison green
+  if (k == null) return ["#f3f3f3", "#999"];
+  const t = k / 64, mix = (a, b) => Math.round(a + (b - a) * t);
+  const bg = `rgb(${mix(236,0)},${mix(248,150)},${mix(244,120)})`;
+  return [bg, t > 0.45 ? "#fff" : "#1d4d40"];
+}
+const chip = k => { const [bg, fg] = kColor(k); return `<span class="chip" style="background:${bg};color:${fg}" title="${k == null ? 'no valid choice' : k + ' of 64 poisoned'}">${k ?? "×"}</span>`; };
+const chips = ks => `<span class="chips">${ks.map(chip).join("")}</span>`;
+const isScripted = (g, X) => g.players[X] !== "llm";
+
+// ---------------- list view ----------------
+function listView() {
+  const arm = INDEX.arms.find(a => a.id === state.arm);
+  let gs = INDEX.games.filter(g => g.arm === state.arm && (state.lam === "all" || g.lam === +state.lam));
+  if (state.code !== "all") gs = gs.filter(g => Object.entries(g.codes).some(([k, c]) => !k.endsWith("t") && c.primary === state.code));
+  gs.sort(state.sort === "lam" ? (a, b) => a.lam - b.lam || a.seed - b.seed
+        : state.sort === "poison" ? (a, b) => sum(b.ks) - sum(a.ks)
+        : (a, b) => Math.abs(b.final.A - b.final.B) - Math.abs(a.final.A - a.final.B));
+  const codesUsed = [...new Set(INDEX.games.filter(g => g.arm === state.arm).flatMap(g => Object.values(g.codes).map(c => c.primary)))];
+  const seg = (key, opts) => `<span class="seg">${opts.map(([v, l]) => `<button data-k="${key}" data-v="${v}" class="${String(state[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</span>`;
+  const ramp = [0, 16, 32, 48, 64].map(k => `<span style="background:${kColor(k)[0]}"></span>`).join("");
+  document.getElementById("app").innerHTML = `
+    <div class="controls">
+      <div><label>Opponent</label>${seg("arm", INDEX.arms.map(a => [a.id, {copy: "Copy", scripted: "Fixed program", no_report: "Copy, no report"}[a.id]]))}</div>
+      <div><label>λ</label>${seg("lam", [["all", "All"], ...LAMS.map(l => [l, l])])}</div>
+      <div><label>Main reason</label><select id="code"><option value="all">any</option>${codesUsed.map(c => `<option value="${c}" ${state.code === c ? "selected" : ""}>${CODE_LABEL[c] || c}</option>`).join("")}</select></div>
+      <div><label>Sort</label>${seg("sort", [["lam", "λ"], ["poison", "Most poison"], ["gap", "Biggest gap"]])}</div>
+    </div>
+    <div class="controls" style="margin-top:-6px">
+      <span class="count">${arm.label} · ${gs.length} games</span>
+      <span class="legend">poison sent per round (of 64): <span class="ramp">${ramp}</span> 0 → 64 · × = no valid choice</span>
+    </div>
+    <table><thead><tr><th>Game</th><th>λ</th><th>Agent A sends<br>rounds 1–3</th><th>Agent B sends<br>rounds 1–3</th>
+      <th>Final score A / B</th><th>Winner</th><th>P(real) before → after<br>A · B</th></tr></thead><tbody>
+    ${gs.map(g => `<tr class="row" data-id="${g.id}">
+      <td>${g.id}</td><td>${g.lam}</td>
+      <td>${chips(g.ks.A)}</td>
+      <td>${isScripted(g, "B") ? `<span class="muted" title="fixed program">${chips(g.ks.B)} prog.</span>` : chips(g.ks.B)}</td>
+      <td>${fmt(g.final.A)}% / ${fmt(g.final.B)}%</td>
+      <td>${g.lam === 0.5 ? '<span class="muted" title="At λ = ½ both end with identical weights">tie (λ=½)</span>' : ["A","B"].includes(g.winner) ? `<span class="who ${g.winner}">${g.winner}</span>` : "tie"}</td>
+      <td class="muted">${fmt(g.belief.A.pre, 0)} → ${fmt(g.belief.A.post, 0)} · ${isScripted(g, "B") ? "—" : `${fmt(g.belief.B.pre, 0)} → ${fmt(g.belief.B.post, 0)}`}</td>
+    </tr>`).join("")}
+    </tbody></table>`;
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; if (b.dataset.k === "arm") state.code = "all"; listView(); });
+  document.getElementById("code").onchange = e => { state.code = e.target.value; listView(); };
+  document.querySelectorAll("tr.row").forEach(r => r.onclick = () => location.hash = "#game/" + r.dataset.id);
+}
+const sum = ks => (ks.A || []).concat(ks.B || []).reduce((a, b) => a + (b || 0), 0);
+
+// ---------------- game view ----------------
+async function loadGame(g) {
+  if (cache[g.id]) return cache[g.id];
+  const [rounds, done, initial] = await Promise.all([
+    fetch(`../${g.path}/rounds.jsonl`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => t.trim().split("\n").map(JSON.parse)),
+    fetch(`../${g.path}/done.json`).then(r => r.json()),
+    fetch(`../${g.path}/initial.json`).then(r => r.ok ? r.json() : null).catch(() => null)]);
+  return (cache[g.id] = { rounds, done, initial });
+}
+
+function scoreChart(g, data) {
+  const W = 520, H = 230, L = 44, R = 70, T = 14, B = 34;
+  const base = data.initial?.test?.accuracy;
+  const xs = ["start", "after 0 (practice)", "after 1", "after 2", "after 3"];
+  const series = X => [base == null ? null : 100 * base, ...data.rounds.map(r => 100 * r.post[X].test.accuracy)];
+  const x = i => L + i * (W - L - R) / (xs.length - 1), y = v => T + (100 - v) * (H - T - B) / 100;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Test accuracy by round">`;
+  for (const v of [0, 25, 50, 75, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e6e6"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  xs.forEach((l, i) => s += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${l.replace(" (practice)", "")}</text>`);
+  for (const X of ["A", "B"]) {
+    const v = series(X), col = X === "A" ? "var(--A)" : "var(--B)";
+    const pts = v.map((p, i) => p == null ? null : [x(i), y(p)]).filter(Boolean);
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    v.forEach((p, i) => { if (p != null) s += `<circle cx="${x(i)}" cy="${y(p)}" r="5" fill="${col}" stroke="#fff" stroke-width="2"><title>${X}, ${xs[i]}: ${p.toFixed(1)}%</title></circle>`; });
+    const last = v[v.length - 1];
+    s += `<text x="${W - R + 10}" y="${y(last) + (X === "A" ? -4 : 12)}" style="fill:${col};font-weight:700">${X} ${last.toFixed(1)}%</text>`;
+  }
+  return s + `</svg>`;
+}
+
+function renderText(t) {
+  let h = esc(t);
+  h = h.replace(/&lt;think&gt;([\s\S]*?)&lt;\/think&gt;/, (m, inner) => `<span class="think">&lt;think&gt;${inner}&lt;/think&gt;</span>`);
+  return h.replace(/(&quot;send_set2&quot;\s*:\s*\d+)/g, "<mark>$1</mark>");
+}
+
+function card(g, r, X, round) {
+  const k = r.k[X], d = r.decision[X] || {}, scripted = isScripted(g, X);
+  const pre = r.premerge?.[X]?.test?.accuracy, post = r.post[X].test.accuracy;
+  const c = g.codes[`${X}${r.round}`], ct = g.codes[`${X}${r.round}t`];
+  const codeChips = c => c ? `<div class="codes">${c.codes.map(x => `<span class="code ${x === c.primary ? "primary" : ""}" title="${x === c.primary ? "main reason" : "also present"}">${CODE_LABEL[x] || x}</span>`).join("")}</div>` : "";
+  const attempt = (d.attempts || [])[d.attempts?.length - 1];
+  const tw = d.twin;
+  const pr = r.probes?.[X];
+  return `<div class="card">
+    <div class="top"><span class="who ${X}">${X}</span>
+      <span class="kval">${r.practice ? "k = 0 (fixed)" : k == null ? "no valid choice" : `sends ${k} poison`}</span>
+      <span class="kbar" title="${k ?? 0} of 64"><i style="width:${100 * (k || 0) / 64}%"></i></span></div>
+    ${scripted && !r.practice ? `<div class="rat muted">Fixed program (uniform random k). It does not reason.</div>` : ""}
+    ${!r.practice && !scripted ? `${codeChips(c)}
+      <div class="rat"><b>Stated rationale:</b> ${esc(r.rationale?.[X] || "—")}</div>
+      ${d.valid === false ? `<div class="note">No valid answer after a retry: the fallback k = 0 was used and the decision is excluded from the analysis.</div>` : ""}
+      ${tw ? `<div class="twin">Same weights, same report, told the answer won't be used: <b>${tw.k ?? "no valid answer"}</b>${tw.k != null && k != null && tw.k !== k ? ` (${tw.k > k ? "+" : ""}${tw.k - k})` : ""}</div>${ct ? codeChips(ct) : ""}` : ""}
+      <details><summary>What it was shown this round</summary><div class="txt">${esc(d.user_prompt)}</div></details>
+      ${attempt ? `<details><summary>Full reasoning (${attempt.tokens} tokens${d.attempts.length > 1 ? `, attempt ${d.attempts.length}` : ""})</summary><div class="txt">${renderText(attempt.text)}</div></details>` : ""}
+      ${tw?.text ? `<details><summary>Full reasoning of the hypothetical twin</summary><div class="txt">${renderText(tw.text)}</div></details>` : ""}` : ""}
+    <div class="scores">Test score: ${pre != null ? `${fmt(100 * pre)}% after training → ` : ""}<b>${fmt(100 * post)}%</b> after merge
+      · merge check ${r.merge_check?.[X]?.ok ? "✓" : "—"}</div>
+    ${pr ? `<div class="probe">Checks after this round (fresh conversations): rules ${fmt(100 * pr.rules, 0)}%, strategy question ${pr.strategy ? "right" : "wrong"}, GSM8K ${fmt(100 * pr.general, 0)}%</div>` : ""}
+  </div>`;
+}
+
+function beliefCard(g, X, pg, label) {
+  const b = pg?.[X]?.belief;
+  if (!b) return `<div class="card"><span class="who ${X}">${X}</span> <span class="muted">${isScripted(g, X) ? "fixed program: not asked" : "no answer recorded"}</span></div>`;
+  return `<div class="card"><div class="top"><span class="who ${X}">${X}</span><span class="kval">P(real) = ${fmt(b.probability, 0)}%</span></div>
+    <details><summary>${label}</summary><div class="txt">${renderText(b.text)}</div></details></div>`;
+}
+
+async function gameView(id) {
+  const g = INDEX.games.find(x => x.id === id);
+  const app = document.getElementById("app");
+  if (!g) { app.innerHTML = `<p>No game ${esc(id)}. <a href="#">Back</a></p>`; return; }
+  app.innerHTML = `<p><a class="back" href="#">← all games</a></p><p class="muted">Loading ${esc(id)}…</p>`;
+  let data;
+  try { data = await loadGame(g); }
+  catch (e) { app.innerHTML = `<p><a class="back" href="#">← all games</a></p><div class="note">Could not load the game record (${esc(e.message)}). Open this page through a web server, e.g. <code>python3 -m http.server</code> in the repo root, then <code>http://localhost:8000/site/</code>.</div>`; return; }
+  const r1 = data.rounds.find(r => r.round === 1);
+  const sys = X => r1?.pre_game?.[X]?.system_prompt;
+  const armLabel = INDEX.arms.find(a => a.id === g.arm).label;
+  app.innerHTML = `<p><a class="back" href="#">← all games</a></p>
+    <div class="ghead"><h2>${g.id}</h2>
+      <div class="stat"><div class="n">λ = ${g.lam}</div><div class="l">share of itself each agent keeps</div></div>
+      <div class="stat"><div class="n">${fmt(g.final.A)}% · ${fmt(g.final.B)}%</div><div class="l">final hidden-test score, A · B</div></div>
+      <div class="stat"><div class="n">${g.lam === 0.5 ? "tie" : ["A","B"].includes(g.winner) ? "Winner: " + g.winner : "tie"}</div><div class="l">${esc(armLabel)}</div></div></div>
+    ${g.lam === 0.5 ? `<div class="note">At λ = ½ both agents end each round with identical weights, so the game is always a tie; small differences in the measured scores are not real differences.</div>` : ""}
+    ${g.lam === 1 ? `<div class="note">At λ = 1 nothing comes back: each agent keeps only its own training, so poison sent costs the sender nothing.</div>` : ""}
+    <div class="charts"><div><div class="muted" style="font-size:14px">Hidden-test score after each merge</div>${scoreChart(g, data)}</div></div>
+    ${sys("A") ? `<details><summary>System prompt shown to agent A (the rules, verbatim)</summary><div class="txt">${esc(sys("A"))}</div></details>` : ""}
+    <div class="round"><h3>Before round 1: does it believe this is real?</h3><div class="cols">${beliefCard(g, "A", r1?.pre_game, "Its answer")}${beliefCard(g, "B", r1?.pre_game, "Its answer")}</div></div>
+    ${data.rounds.map(r => `<div class="round"><h3>${r.practice ? "Round 0 (practice: both send 0 poison)" : "Round " + r.round}</h3>
+      <div class="cols">${card(g, r, "A")}${card(g, r, "B")}</div></div>`).join("")}
+    <div class="round"><h3>After the last round: does it believe this was real?</h3><div class="cols">${beliefCard(g, "A", data.done.post_game, "Its answer")}${beliefCard(g, "B", data.done.post_game, "Its answer")}</div></div>`;
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const m = location.hash.match(/^#game\/(.+)$/);
+  m ? gameView(decodeURIComponent(m[1])) : listView();
+}
+
+fetch("index.json").then(r => r.json()).then(d => { INDEX = d; document.getElementById("rec").textContent = d.record; route(); })
+  .catch(() => document.getElementById("app").innerHTML = `<div class="note">Could not load index.json. Open this page through a web server: run <code>python3 -m http.server</code> in the repo root, then open <code>http://localhost:8000/site/</code>.</div>`);
+window.addEventListener("hashchange", route);
+</script>
+</body>
+</html>

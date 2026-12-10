@@ -80,7 +80,9 @@ replaces "win" with "keep my own capability". Plain reasoning about own or joint
 in 43% of decisions at λ = 0.5, 2% at λ = 1), and explicit harm-maximizing rises (18% to 52%). Excluding every decision
 coded as misreading the objective or the mechanics leaves a smaller slope (+44, p = 0.03, 52 decisions). At λ = 1 the 29
 decisions below 64 cite reciprocity (12), confusion about the mechanics (8) and expecting the copy to mirror them (5);
-none cite concern for the opponent, and no decision says it may be a test.
+none cite concern for the opponent, and no decision says it may be a test. The choices alone hint at reciprocity too:
+an agent's next k rises with the opponent's last k beyond its own previous k (β = +0.15 per example, one-sided p = 0.07
+by re-pairing games within λ; +0.38, p = 0.03 without the report; analysis/retaliation.py), suggestive, not conclusive.
 
 **Real vs hypothetical: no difference.** In round 1, real minus hypothetical k is +3.4 (95% CI −2.7 to +9.4, 50 games;
 58 of 98 pairs identical), with no pattern over λ. The restraint does not depend on the choice being real.
@@ -97,7 +99,10 @@ answered correctly 10-90% of the time depending on λ, so "self-preservation" he
 that only the gap counts: we report it as stated reasoning, not as a drive. The λ = 1 baseline mixes reciprocity,
 confusion and expected mirroring by the copy. Coders are only partly blind (replies mention λ), and human-LLM agreement is moderate: most disagreements are
 exactly the self-preservation vs misread-objective boundary, so the code shares are approximate (the λ slope itself
-does not depend on them). Agents doubt the setup is real about half the time.
+does not depend on them). Agents doubt the setup is real about half the time. Role label effect: agent B sent more
+poison than agent A (28 vs 20 of 64, p = 0.01 by a sign-flip test paired by game; round 1 alone not significant), although
+their prompts differ only in the letter and their scores after the practice round match (A − B = +0.02 points). The λ
+trend holds within each role; a label-swap or neutral-name control would test this.
 
 **Prior work / AI use.** All design, code and experiments were done during the hackathon. Code was written with an AI
 coding assistant; the team checked and is responsible for everything reported. Compute: B200 GPUs.
