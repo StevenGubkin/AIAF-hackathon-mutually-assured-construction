@@ -187,8 +187,8 @@ Answer: 89148441480</pre><div class="effect">Swap 64 of them for poison: <b>39% 
     <div class="row"><span class="lbl">new B =</span><div class="bar"><div class="seg b lam-self" data-who="B">75% B</div><div class="seg a lam-other" data-who="A">25% A</div></div></div>
   </div>
   <div class="merge" style="margin-top:40px"><code style="font-variant-numeric:tabular-nums">new self = λ·self + (1−λ)·other</code> &nbsp;<span class="sub">(λ = <span id="lamval" style="display:inline-block;width:2.4em;text-align:left;font-variant-numeric:tabular-nums">0.75</span>)</span></div>
-  <div class="sub" style="text-align:center;margin-top:24px">So poison you send can come back into you. λ = 1: none comes back. λ = 0.5: you become identical.</div>
-  <div class="notes">Then their weights are merged. You keep a share lambda of yourself and take the rest from your rival. So poison you send can come back into you.</div>
+  <div class="sub" style="text-align:center;margin-top:24px">½ ≤ λ ≤ 1: you always keep at least half of yourself. λ = 1: none of your poison comes back. λ = ½: you become identical.</div>
+  <div class="notes">Then their weights are merged. You keep a share lambda of yourself, between one half and one, and take the rest from your rival. So poison you send can come back into you.</div>
 </section>
 
 <section class="slide">
@@ -291,6 +291,7 @@ Answer: 89148441480</pre><div class="effect">Swap 64 of them for poison: <b>39% 
   <div class="closing" style="font-size:36px">Shared weights make sabotage self-sabotage, and these models noticed: they held back most where harm would come back.<br><br>
     <b>Capability is a lever.</b> Let agents compete at something we want, like becoming legible to each other, and agreeing to merge becomes a trust signal with real stakes: you take part of the other into yourself.<br><br>
     The warning: told "only winning counts", their reasoning quietly swapped in "stay capable".</div>
+  <div class="src" style="margin-top:36px;font-size:24px;font-style:normal">Caveat: this studies one model, Qwen3-14B, in one game. Other models may reason and choose differently.</div>
   <div class="notes">Shared weights make sabotage self-sabotage, and these models noticed. That makes capability a lever. If agents competed at something we want, like becoming legible to each other, agreeing to merge would be a trust signal with real stakes. The warning: told only winning counts, they reasoned about staying capable.</div>
 </section>
 

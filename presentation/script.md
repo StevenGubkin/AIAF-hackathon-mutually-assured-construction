@@ -2,7 +2,7 @@
 
 Every number is real and appears on the slides with its source (experiments/ records, analysis/rationale_coding).
 Speaker notes in presentation/deck.html (press N) hold the same text.
-Total about 446 words, about 3.2 minutes at 140 words/min, leaving time for animations and pauses.
+Total about 451 words, about 3.2 minutes at 140 words/min, leaving time for animations and pauses.
 
 **Slide 1: Mutually Assured Construction?**
 
@@ -22,7 +22,7 @@ Total about 446 words, about 3.2 minutes at 140 words/min, leaving time for anim
 
 **Slide 5: Then the weights are merged**
 
-> Then their weights are merged. You keep a share lambda of yourself and take the rest from your rival. So poison you send can come back into you.
+> Then their weights are merged. You keep a share lambda of yourself, between one half and one, and take the rest from your rival. So poison you send can come back into you.
 
 **Slide 6: Three rounds, then a hidden math test**
 
