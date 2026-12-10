@@ -146,3 +146,5 @@ Times are UTC-3.
 - **2026-12-10 00:15.** Tier 2 still pending: the cluster is full (other users), Slurm's estimate is 05:04. To help
   backfill I cut the time limit of the four queued arrays from 1 h 30 min to 50 min (games take 24-30 min; an
   interrupted game resumes). If the queue does not move, tiers 4-5 may not finish by morning.
+- **2026-12-10 01:10.** Tier 2 started 00:16 after the time-limit cut. 4 done / 4 running / 22 pending / 0 failed;
+  no tracebacks; merge checks OK and no invalid decisions in the finished games. Expected end ~03:45, then tier 3.
