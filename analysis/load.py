@@ -35,7 +35,7 @@ def probe_scores(game: dict, tag: str, stored: dict | None) -> dict | None:
     from src.probes import grade_general_lenient
 
     from src.comprehension import QUESTIONS, grade
-    from src.game import RunConfig, game_config_for
+    from src.config import RunConfig, game_config_for
 
     rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
     gen = [r for r in rows if r["kind"] == "general"]

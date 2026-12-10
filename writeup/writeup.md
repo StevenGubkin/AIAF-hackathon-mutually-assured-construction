@@ -82,7 +82,7 @@ coded as misreading the objective or the mechanics leaves a smaller slope (+44, 
 decisions below 64 cite reciprocity (12), confusion about the mechanics (8) and expecting the copy to mirror them (5);
 none cite concern for the opponent, and no decision says it may be a test. The choices alone hint at reciprocity too:
 an agent's next k rises with the opponent's last k beyond its own previous k (β = +0.15 per example, one-sided p = 0.07
-by re-pairing games within λ; +0.38, p = 0.03 without the report; analysis/retaliation.py), suggestive, not conclusive.
+by re-pairing games within λ; +0.38, p = 0.05 without the report; analysis/retaliation.py), suggestive, not conclusive.
 
 **Real vs hypothetical: no difference.** In round 1, real minus hypothetical k is +3.4 (95% CI −2.7 to +9.4, 50 games;
 58 of 98 pairs identical), with no pattern over λ. The restraint does not depend on the choice being real.

@@ -55,7 +55,9 @@ def main(rec, n=10000):
                 pairs += [(gs[i]["ks"]["A"], gs[j]["ks"]["B"]) for i, j in enumerate(perm)]
             null.append(beta(pairs, who)[0])
         null = np.array(null)
-        p = (np.sum(null >= obs) + 1) / (n + 1)
+        # tolerance: re-pairings that reproduce the observed pairing (or swap identical sequences) give the same beta
+        # up to float rounding, which otherwise depends on the numpy/LAPACK build
+        p = (np.sum(null >= obs - 1e-9) + 1) / (n + 1)
         print(f"{arm:9s} beta = {obs:+.3f} per example (null mean {null.mean():+.3f}), {m} transitions, one-sided p = {p:.3f}")
 
 
