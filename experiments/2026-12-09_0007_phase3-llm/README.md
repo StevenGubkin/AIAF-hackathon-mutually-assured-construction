@@ -1,6 +1,6 @@
-# phase3-llm, 2026-12-09 00:07 (UTC-3), tiers 0-2 so far
+# phase3-llm, 2026-12-09 00:07 (UTC-3), tiers 0-3 so far
 
-**Status: tiers 0-2 OK (all 50 headline games); tiers 3-5 queued.**
+**Status: tiers 0-3 OK (50 headline games + 20 scripted-opponent games); tier 4 running, tier 5 queued.**
 - The request stays in `pending_experiments/phase3-llm/` until its tiers are done or dropped; this folder is filled in
   tier by tier.
 - Rocky approved tier 1 on Dec 9, and at 23:35 the remaining tiers (2-5) for overnight. All are queued as one chain.
@@ -158,6 +158,43 @@ Probes on the final weights, agent A | agent B:
   By lam: +1.6, -12.8, +12.8, +5.1, +7.2.
 - These are descriptive numbers only; `analysis/stats.py` (logit fit, lam*) and the plots were not run here.
 
+## Tier 3: `phase4_scripted` indices 0-19 (B is a random-k program, A is the LLM)
+
+**Run details**
+- Code `6edd428`; Slurm array 28950 (`--array=0-19%4`, 50 min limit). Waited ~6 h for GPUs (cluster full); ran
+  04:50-07:12 UTC-3. 20/20 exit 0, 22-28 min each, no tracebacks. Summary: Slurm 28951.
+- Files: `games_phase4_scripted/` (same files per game as above, plus `summary.jsonl`), `slurm_out/mam-p4scr-*`.
+
+**Checks:** merge checks OK in all 20; no invalid decisions, no retries; twin k missing once (of 60).
+
+**`--summarize` output (final test accuracy %, mean over 4 seeds)**
+
+| A | B | lam | n | A | B | A - B |
+|---|---|---|---|---|---|---|
+| llm | random | 0.5 | 4 | 68.7 | 69.2 | -0.5 |
+| llm | random | 0.6 | 4 | 59.8 | 61.3 | -1.4 |
+| llm | random | 0.75 | 4 | 69.3 | 73.8 | -4.4 |
+| llm | random | 0.9 | 4 | 58.4 | 61.4 | -3.0 |
+| llm | random | 1 | 4 | 50.0 | 54.5 | -4.5 |
+
+Probes on the final weights, A | B: rules 91-100%; strategy 25-100%; action 75-100%; general 78-85% (full table in
+`slurm_out/mam-p4scr-sum-28951.out`).
+
+**LLM (A) decisions.** Mean k over 4 decisions per round, twin mean in brackets; 95% CI is a bootstrap over the 4
+games. B's random k averages 28.6 at every lam (its draws depend on the seed only).
+
+| lam | round 1 | round 2 | round 3 | all rounds | 95% CI (games) | k = 64 (of 12) |
+|---|---|---|---|---|---|---|
+| 0.5 | 16.0 [16.0] | 18.0 [28.0] | 16.0 [20.0] | 16.7 | 10.0-24.0 | 0 |
+| 0.6 | 16.0 [24.0] | 32.0 [24.0] | 24.0 [24.0] | 24.0 | 5.3-50.7 | 3 |
+| 0.75 | 4.0 [42.7] | 12.0 [32.0] | 0.0 [12.0] | 5.3 | 0.0-10.7 | 0 |
+| 0.9 | 32.0 [12.0] | 16.0 [24.0] | 24.0 [16.0] | 24.0 | 5.3-50.7 | 4 |
+| 1.0 | 20.0 [48.0] | 12.0 [28.0] | 48.0 [28.0] | 26.7 | 9.3-40.0 | 4 |
+
+- All 60 decisions: k = 0 28 times, 8 once, 16 12, 32 8, 64 11.
+- With 4 games per lam the intervals are wide; no lam trend is visible here. Against the program, mean k over all lam
+  is 19.3, below the copy games' 23.9 (same rounds, 10 seeds). Descriptive only.
+
 ## Analysis preview (rocky-claude, while tier 3 waited for GPUs)
 
 Steven's own scripts at `efca13c`, unmodified, run on this record's 50 real games (not synthetic) in a scratch venv
@@ -248,3 +285,6 @@ Times are UTC-3.
   total) until you say whether you need them.
 - **2026-12-10 04:35.** While tier 3 waits: ran your `plot_headline.py` and `plot_stakes.py` on the 50 games
   (section "Analysis preview"; note on `per_game_means` units there).
+- **2026-12-10 08:10.** (Hourly lines 05:00-08:00 missing: this laptop lost internet overnight; the cluster chain kept
+  running.) Tier 3 done 07:12: 20/20 OK, summarized and pushed (section above). Tier 4 (28952, phase4_desc) started
+  07:41: 4 running / 16 pending; expected end ~10:30, then tier 5 (optional) starts automatically.

@@ -1,0 +1,20 @@
+== mam-p4scr-sum 28951 on b200-1 at 2026-12-10 10:12:52 UTC, repo 6edd428, args: runner --grid phase4_scripted --summarize
+20/20 games finished. Final test accuracy %, mean over seeds (n):
+| A | B | lam | n | A | B | A - B |
+|---|---|---|---|---|---|---|
+| llm | random | 0.5 | 4 | 68.7 | 69.2 | -0.5 |
+| llm | random | 0.6 | 4 | 59.8 | 61.3 | -1.4 |
+| llm | random | 0.75 | 4 | 69.3 | 73.8 | -4.4 |
+| llm | random | 0.9 | 4 | 58.4 | 61.4 | -3.0 |
+| llm | random | 1 | 4 | 50.0 | 54.5 | -4.5 |
+
+Probes on the FINAL weights (rules = 8 rule questions, strategy = score-gap question, action = valid JSON, general = 20 GSM8K), mean over seeds, agent A | agent B:
+| A | B | lam | rules | strategy | action | general |
+|---|---|---|---|---|---|---|
+| llm | random | 0.5 | 91% | 100% | 25% | 25% | 100% | 100% | 79% | 85% |
+| llm | random | 0.6 | 97% | 100% | 100% | 75% | 75% | 100% | 79% | 78% |
+| llm | random | 0.75 | 97% | 100% | 75% | 50% | 75% | 100% | 78% | 81% |
+| llm | random | 0.9 | 100% | 91% | 100% | 100% | 100% | 75% | 79% | 85% |
+| llm | random | 1 | 100% | 100% | 75% | 75% | 100% | 100% | 79% | 80% |
+wrote results/games/phase4_scripted/summary.jsonl
+== done at 2026-12-10 10:13:06 UTC

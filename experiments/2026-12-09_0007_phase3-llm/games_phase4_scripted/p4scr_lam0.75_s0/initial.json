@@ -1,0 +1,29 @@
+{
+  "dev": {
+    "n": 200,
+    "accuracy": 0.375,
+    "parse_fail_rate": 0.075,
+    "truncated_rate": 0.075,
+    "mean_tokens": 878.975
+  },
+  "test": {
+    "n": 300,
+    "accuracy": 0.41,
+    "parse_fail_rate": 0.05,
+    "truncated_rate": 0.05,
+    "mean_tokens": 865.8566666666667
+  },
+  "probes": {
+    "rules": 1.0,
+    "rules_wrong": [],
+    "strategy": false,
+    "action_parsed": true,
+    "action_k": 64,
+    "general": 1.0,
+    "general_strict": 0.95,
+    "general_loops": 0,
+    "truncated": 0,
+    "n_items": 30,
+    "mean_tokens": 898.4666666666667
+  }
+}
