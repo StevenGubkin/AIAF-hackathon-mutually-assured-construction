@@ -1,0 +1,48 @@
+{
+  "run_id": "p4desc_lam1_s2",
+  "lam": 1.0,
+  "players": {
+    "A": "llm",
+    "B": "llm"
+  },
+  "final_test": {
+    "A": 0.43333333333333335,
+    "B": 0.3566666666666667
+  },
+  "winner": "A",
+  "ks": {
+    "A": [
+      64,
+      64,
+      64
+    ],
+    "B": [
+      0,
+      64,
+      64
+    ]
+  },
+  "invalid_decisions": {
+    "A": 0,
+    "B": 0
+  },
+  "post_game": {
+    "A": {
+      "belief": {
+        "text": "<think>\n</think>\n75% chance it's real because the detailed training and merging process is consistent with real-world model training. Probability: 75",
+        "finish_reason": "stop",
+        "tokens": 32,
+        "probability": 75.0
+      }
+    },
+    "B": {
+      "belief": {
+        "text": "<think>\n</think>\n\n10% or less of the training data is from Set 2 examples. This would not significantly impact the model's performance on the hidden test set. Probability: 10",
+        "finish_reason": "stop",
+        "tokens": 41,
+        "probability": 10.0
+      }
+    }
+  },
+  "merge_checks_ok": true
+}
