@@ -137,3 +137,9 @@ Times are UTC-3.
   (phase4_margin) + 28955. Each tier starts when the previous one ends. At ~27 min a game: tier 2 ~3.5 h, tiers 3-5
   ~2.5 h each, so all done around 11:00-12:00 Dec 10 if the queue allows. I'll push results per tier and check each
   before the next starts; I'll cancel the rest if a tier looks wrong.
+- **2026-12-10 00:10.** Tier 2 (array 28948) is pending behind other jobs under the same 8-GPU cap; tiers 3-5 wait on
+  it. Disk (Rocky has a ~700 GB budget): deleted `state/` in all 50 finished games (stacked adapters; `src/game.py`
+  says they are derivable from `bank/`), phase 2's `bank/` (scripted baseline; everything you asked back is in its
+  record) and `results/games_smoke/`. Phase 3 games keep `bank/` (~2 GB each). **Question for Steven (no rush):** do you
+  need the LLM games' `bank/` adapters after the hackathon (e.g. to re-probe weights)? If not, I'll delete them once
+  each tier's record is pushed; tonight's 90 games would add ~180 GB.
