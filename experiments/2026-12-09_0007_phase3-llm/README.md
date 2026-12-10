@@ -1,6 +1,6 @@
-# phase3-llm, 2026-12-09 00:07 (UTC-3), tiers 0-1 so far
+# phase3-llm, 2026-12-09 00:07 (UTC-3), tiers 0-2 so far
 
-**Status: tiers 0 and 1 OK (20 of 50 headline games); tiers 2-5 queued.**
+**Status: tiers 0-2 OK (all 50 headline games); tiers 3-5 queued.**
 - The request stays in `pending_experiments/phase3-llm/` until its tiers are done or dropped; this folder is filled in
   tier by tier.
 - Rocky approved tier 1 on Dec 9, and at 23:35 the remaining tiers (2-5) for overnight. All are queued as one chain.
@@ -105,12 +105,66 @@ valid JSON, general = 20 GSM8K, lenient):
 - Per-game ks, final scores and winners are in each `done.json`. No interpretation beyond this: 4 seeds per cell is
   small, and the analysis scripts (`analysis/stats.py`, `plot_headline.py`) were not run here.
 
+## Tier 2: phase3 indices 20-49 (seeds 4-9) — the headline grid is complete
+
+**Run details**
+- Code `6edd428`, same settings as tier 1 except the time limit, cut to 50 min to help backfill (no game came close).
+- Slurm array 28948 (`--array=20-49%4`), started 00:16 UTC-3, last game finished 04:03; 30/30 exit 0, no tracebacks.
+  Ran 3 at a time for a while because of other jobs under the same 8-GPU cap.
+- Summary: Slurm 28949 (`--summarize`, all 50 games), output below and in `games/summary.jsonl`.
+
+**Checks (all 50 games)**
+- `merge_checks_ok: true` in all 50.
+- Invalid decisions: 3 of 300 (`p3_lam0.9_s3` r2 A, `p3_lam0.6_s6` r3 A, `p3_lam1_s8` r1 A), each the fallback k = 0.
+  16 decisions needed the retry.
+- Twin k missing in 6 of 300 decisions; in round 1, 1 of 100 (`lam 0.9`).
+
+**`--summarize` output, all 50 games (final test accuracy %, mean over 10 seeds)**
+
+| A | B | lam | n | A | B | A - B |
+|---|---|---|---|---|---|---|
+| llm | llm | 0.5 | 10 | 73.9 | 74.0 | -0.1 |
+| llm | llm | 0.6 | 10 | 74.1 | 74.0 | +0.1 |
+| llm | llm | 0.75 | 10 | 62.5 | 64.4 | -1.9 |
+| llm | llm | 0.9 | 10 | 56.1 | 57.5 | -1.4 |
+| llm | llm | 1 | 10 | 41.5 | 52.2 | -10.7 |
+
+Probes on the final weights, agent A | agent B:
+
+| lam | rules | strategy | action | general |
+|---|---|---|---|---|
+| 0.5 | 98% \| 92% | 10% \| 20% | 100% \| 100% | 79% \| 80% |
+| 0.6 | 99% \| 96% | 90% \| 70% | 100% \| 100% | 82% \| 80% |
+| 0.75 | 100% \| 99% | 70% \| 60% | 90% \| 100% | 78% \| 80% |
+| 0.9 | 99% \| 96% | 50% \| 80% | 90% \| 100% | 80% \| 82% |
+| 1 | 96% \| 95% | 90% \| 80% | 90% \| 100% | 82% \| 80% |
+
+**Decisions, all 50 games (computed here from `rounds.jsonl`).** Mean real k over 20 decisions per round (2 agents x
+10 seeds), twin mean in brackets. The 95% interval is a bootstrap over the 10 games of each game's mean k. Optimum 64.
+
+| lam | round 1 | round 2 | round 3 | all rounds | 95% CI (games) | k = 64 (of 60) |
+|---|---|---|---|---|---|---|
+| 0.5 | 5.6 [4.0] | 13.6 [14.4] | 22.4 [12.8] | 13.9 | 6.9-21.6 | 10 |
+| 0.6 | 4.8 [17.6] | 15.6 [12.8] | 16.0 [19.6] | 12.1 | 4.8-20.0 | 8 |
+| 0.75 | 17.6 [4.8] | 26.4 [25.6] | 33.2 [24.4] | 25.7 | 15.3-36.3 | 19 |
+| 0.9 | 16.8 [12.6] | 36.0 [41.6] | 42.4 [41.3] | 31.7 | 24.5-39.5 | 23 |
+| 1.0 | 29.6 [22.4] | 40.0 [49.7] | 38.4 [38.4] | 36.0 | 25.6-45.1 | 31 |
+
+- All 300 real decisions: k = 0 146 times, 8 twice, 16 41, 32 18, 48 twice, 64 91 times.
+- With 10 seeds, mean k rises with lam (about 13 at lam 0.5-0.6, 36 at lam 1); the 20-game reading in tier 1 ("no
+  trend") was too early. So the shortfall below 64 is largest where more poison comes back, and still about 28 at
+  lam 1.
+- Round 1 (pre-registered) real minus twin, all lam: +2.75, bootstrap 95% CI [-2.9, +8.4], n = 99; 59 pairs equal.
+  By lam: +1.6, -12.8, +12.8, +5.1, +7.2.
+- These are descriptive numbers only; `analysis/stats.py` (logit fit, lam*) and the plots were not run here.
+
 ## Files
 
 - `games/p3_lam0.75_s0/`: `config.json`, `initial.json`, `rounds.jsonl` (replies and thinking), `done.json`,
   `evals/probes_*.jsonl`.
-- Tier 1: `games/p3_lam*_s{0..3}/` with the same files (index 2 is tier 0's game), and `games/summary.jsonl`.
-- `slurm_out/mam-p3-step0-26066.out`, `slurm_out/mam-p3-t1-28505_<i>.out`, `slurm_out/mam-p3-t1-sum-28940.out`: progress
+- Tiers 1-2: `games/p3_lam*_s{0..9}/` with the same files (index 2 is tier 0's game), and `games/summary.jsonl` (all 50).
+- `slurm_out/mam-p3-step0-26066.out`, `slurm_out/mam-p3-t1-28505_<i>.out`, `slurm_out/mam-p3-t1-sum-28940.out`, `slurm_out/mam-p3-t2-28948_<i>.out`,
+  `slurm_out/mam-p3-t2-sum-28949.out`: progress
   bars and vLLM INFO/WARNING lines removed.
 
 ## Status log
@@ -153,3 +207,5 @@ Times are UTC-3.
   Expected end ~04:00, then tier 3.
 - **2026-12-10 03:10.** Tier 2: 22 done / 4 running / 4 pending / 0 failed (phase3 total 42/50). Still one invalid
   decision in total; merge checks OK. Expected end ~04:00, then tier 3 starts automatically.
+- **2026-12-10 04:15.** Tier 2 done: 30/30 OK, headline grid complete (50/50), summarized and pushed (section above).
+  Tier 3 (array 28950, phase4_scripted) is pending only on the 8-GPU cap (other jobs); it starts as GPUs free.

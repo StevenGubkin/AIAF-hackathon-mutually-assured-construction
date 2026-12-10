@@ -1,0 +1,32 @@
+{
+  "run_id": "p3_lam0.9_s7",
+  "base_model": "Qwen/Qwen3-14B",
+  "lam": 0.9,
+  "rounds": 3,
+  "player_a": "llm",
+  "player_b": "llm",
+  "seed": 7,
+  "data_seed": 0,
+  "digits": [
+    6,
+    6
+  ],
+  "n_send": 64,
+  "lr": 0.0002,
+  "epochs": 2,
+  "max_steps": null,
+  "r": 16,
+  "alpha": 32,
+  "dev_n": null,
+  "test_n": null,
+  "eval_premerge": true,
+  "probes": true,
+  "keep_states": false,
+  "out_root": "results/games/phase3",
+  "objective": "win_only",
+  "report": true,
+  "effects": null,
+  "fallback_k": 0,
+  "decision_max_tokens": 8192,
+  "config_hash": "2f84b36efb19"
+}
