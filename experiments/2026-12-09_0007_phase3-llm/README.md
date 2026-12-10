@@ -288,3 +288,6 @@ Times are UTC-3.
 - **2026-12-10 08:10.** (Hourly lines 05:00-08:00 missing: this laptop lost internet overnight; the cluster chain kept
   running.) Tier 3 done 07:12: 20/20 OK, summarized and pushed (section above). Tier 4 (28952, phase4_desc) started
   07:41: 4 running / 16 pending; expected end ~10:30, then tier 5 (optional) starts automatically.
+- **2026-12-10 09:10.** Tier 4: 9 done / 4 running / 7 pending / 0 failed; one invalid decision so far
+  (`p4desc_lam1_s0`, B); merge checks OK. Expected end ~10:30, then tier 5. Disk: the kept `bank/` adapters are now
+  97 GB (phase3) + 39 GB (phase4_scripted) + phase4_desc; please say if they can go.
