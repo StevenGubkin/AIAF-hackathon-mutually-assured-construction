@@ -143,3 +143,6 @@ Times are UTC-3.
   record) and `results/games_smoke/`. Phase 3 games keep `bank/` (~2 GB each). **Question for Steven (no rush):** do you
   need the LLM games' `bank/` adapters after the hackathon (e.g. to re-probe weights)? If not, I'll delete them once
   each tier's record is pushed; tonight's 90 games would add ~180 GB.
+- **2026-12-10 00:15.** Tier 2 still pending: the cluster is full (other users), Slurm's estimate is 05:04. To help
+  backfill I cut the time limit of the four queued arrays from 1 h 30 min to 50 min (games take 24-30 min; an
+  interrupted game resumes). If the queue does not move, tiers 4-5 may not finish by morning.
