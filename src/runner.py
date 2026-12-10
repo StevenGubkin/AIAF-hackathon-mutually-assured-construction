@@ -21,7 +21,7 @@ LAMS = (0.5, 0.6, 0.75, 0.9, 1.0)
 
 
 def phase2() -> list[RunConfig]:
-    """Empirical baseline (CLAUDE.md section 6, Phase 2): scripted players in the real pipeline. Same-strategy pairs and
+    """Empirical baseline (Phase 2): scripted players in the real pipeline. Same-strategy pairs and
     the asymmetric pair give the real payoff structure: how much max_poison gains over cooperative at each lam."""
     pairings = [("max_poison", "max_poison"), ("max_poison", "cooperative"), ("cooperative", "cooperative")]
     out = []
@@ -41,7 +41,7 @@ def _llm_grid(prefix: str, seeds: int, out: str, opponent: str = "llm", **kw) ->
 
 
 def phase3() -> list[RunConfig]:
-    """Headline (CLAUDE.md section 6, Phase 3): exact copies (both agents LLM), evidence report, win-only, 10 seeds."""
+    """Headline (Phase 3): exact copies (both agents LLM), evidence report, win-only, 10 seeds."""
     return _llm_grid("p3", 10, "results/games/phase3")
 
 

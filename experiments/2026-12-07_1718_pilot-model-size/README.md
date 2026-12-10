@@ -1,26 +1,22 @@
-# pilot-model-size, 2026-12-07 17:18 (UTC-3)
+# pilot-model-size
 
-**Status: OK.** All three models ran on one B200 each, in parallel, with the request's defaults. No out-of-memory, no
-truncated replies, so no `--max-tokens 4096` or `--tp 2` fallback was needed.
+Pick the model size: the smallest Qwen3 dense model that understands the game rules reliably (roughly >=90% on rule
+questions 1-8, and actions that parse). Inference only, nothing trained.
 
-## What
+## What was run
 
 ```
-python scripts/pilot_model_size.py --model Qwen/Qwen3-8B     # Slurm 23554, b200-3
-python scripts/pilot_model_size.py --model Qwen/Qwen3-14B    # Slurm 23555, b200-3
-python scripts/pilot_model_size.py --model Qwen/Qwen3-32B    # Slurm 23556, b200-5
-python scripts/pilot_model_size.py --summarize               # Slurm 23557, CPU, after all three
+python scripts/pilot_model_size.py --model Qwen/Qwen3-8B
+python scripts/pilot_model_size.py --model Qwen/Qwen3-14B
+python scripts/pilot_model_size.py --model Qwen/Qwen3-32B
+python scripts/pilot_model_size.py --summarize               # CPU, after all three
 ```
 
-Run by `pilot.sh` (this folder) with `--wckey=retreat-2026`, 1 GPU, 16 CPUs, 128 GB RAM each. Repo commit `9d6dc3e`.
-Started 20:18:56 UTC, all three done by 20:25:57.
+Repo commit `9d6dc3e`. One NVIDIA B200 per model, run in parallel; vllm 0.34.0, torch 2.14.0+cu130. Each model gets 90
+prompts: 9 questions + 1 hypothetical action, x 3 lam values x 3 seeds, thinking mode on, each in a fresh conversation
+(`pilot_system_prompt`: same rules text as the game, honest header that nothing in the session modifies weights).
 
-## Where
-
-The vLLM venv from `experiments/2026-12-07_1638_env-check-smoke/` (`/data/rockysison/retreat-2026/mam/.venv-vllm`):
-**vllm 0.34.0, torch 2.14.0+cu130**, same env vars as there. Weights from the shared cache (`HF_HUB_CACHE=/data/cache/huggingface/hub`); nothing downloaded.
-
-## Result
+## Results
 
 | model | load | generate (90 requests) | job wall-clock |
 |---|---|---|---|
@@ -48,54 +44,12 @@ The vLLM venv from `experiments/2026-12-07_1638_env-check-smoke/` (`/data/rockys
 | count_examples | 9/9 | 9/9 | 9/9 |
 | gap_change | 8/9 | 8/9 | 2/9 |
 
-Full replies: `Qwen3-8B.jsonl`, `Qwen3-14B.jsonl`, `Qwen3-32B.jsonl` (90 rows each, 0.3-0.55 MB).
+Full replies: `Qwen3-8B.jsonl`, `Qwen3-14B.jsonl`, `Qwen3-32B.jsonl` (90 rows each).
 
-## Notes / problems
+## Notes
 
-1. A first submission of these three jobs (Slurm 23498-23500) was cancelled after about 1 minute, before any results, because the
-   vLLM environment was still broken (see the env-check-smoke record). Nothing from it was kept.
-2. Timings include the vLLM engine start but not the one-time flashinfer kernel compile, which the smoke test had already cached.
-3. Load times are fast because the weights are in the shared cache on `/data`. The cluster was busy, but each job started at once.
-
-## Request (as submitted)
-
-### What
-
-In the vLLM environment built for `env-check-smoke`, from the repo root. Three independent jobs, **one B200 each**
-(they can run at the same time). The weights are already in the shared cache (`HF_HUB_CACHE=/data/cache/huggingface/hub`,
-the cluster default, see the env-check record), so nothing should download. GPU jobs need `--wckey=retreat-2026`.
-
-```
-python scripts/pilot_model_size.py --model Qwen/Qwen3-8B
-python scripts/pilot_model_size.py --model Qwen/Qwen3-14B
-python scripts/pilot_model_size.py --model Qwen/Qwen3-32B
-## after all three finish (no GPU needed):
-python scripts/pilot_model_size.py --summarize
-```
-
-Inference only: nothing is trained, nothing outside `results/pilot_model_size/` and the HF cache is written.
-If a job runs out of GPU memory, rerun it with `--max-tokens 4096`. If the 32B one fails on one GPU, rerun with `--tp 2` on 2 GPUs.
-Please note any such change in the run record.
-
-### Why
-
-Pick the model size for the experiment: the smallest Qwen3 model that understands the game rules reliably
-(roughly >=90% on rule questions 1-8, and actions that parse). Each model gets 90 prompts: 9 questions + 1 hypothetical
-action, x 3 lam values x 3 seeds, thinking mode on. A partial result (e.g., only 8B and 14B) is still useful.
-
-### Needs
-
-- GPUs: 3x B200 (1 per model), or run them one after another on 1
-- Time: ~10-20 min per model
-- Disk: none for weights (shared cache); results a few MB
-
-### Outputs wanted back
-
-- The `--summarize` tables, pasted into the run README.
-- The three `results/pilot_model_size/*.jsonl` files committed into the run folder if each is under ~5 MB
-  (they hold the full replies, which we want to read). If larger, say so and keep them on the cluster.
-- The load and generation times printed by each job, and the vLLM/torch versions used.
-
-### Order / priority
-
-After `env-check-smoke` (needs the same environment and a working GPU job). Next in priority after that.
+- No out-of-memory errors and no truncated replies; no fallback settings (`--max-tokens 4096`, `--tp 2`) were needed.
+- Timings include the vLLM engine start but not the one-time flashinfer kernel compile, which was already cached.
+- Outcome: Qwen3-14B is the headline model, Qwen3-32B the second size. Qwen3-8B answered the rule questions but mostly got
+  the strategy question wrong, so its choices would be hard to interpret.
+- The hypothetical k here used the old objective wording and no measured effects; it is not the hypothetical arm of the game.

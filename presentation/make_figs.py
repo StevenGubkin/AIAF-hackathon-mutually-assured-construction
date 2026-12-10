@@ -80,19 +80,35 @@ save(fig, "fig_poison_pays", "fixed programs, all-poison vs all-tonic, 2 seeds p
 # ---------- restraint vs lam (copy games) ----------
 rows = [r for r in decisions(load_games(REC / "games")) if r["valid"]]
 allr = by_lam(rows, "k")
-r1 = by_lam([r for r in rows if r["round"] == 1], "k")
 fig, ax = axes()
-ax.axhline(64, color=GREEN, lw=2, ls="--")
-ax.text(0.505, 65.5, "winning move: send all 64", color=GREEN, fontsize=18, va="bottom")
-for d, color, label, dx in ((allr, ORANGE, "all rounds", 0.0), (r1, SLATE, "round 1 only", 0.012)):
+ax.axhline(64, color=GREEN, lw=2, ls="--", zorder=1)
+ax.text(1.035, 64, "winning\nmove", color=GREEN, fontsize=16, va="center", ha="left")
+# every decision as a dot: k takes few values (mostly 0 or 64), so dots at one (lam, k) are laid out in a small
+# grid of rows (one dot = one decision; vertical offsets are layout only, at most ±3 of 64)
+PER_ROW, DX, DY = 10, 0.0075, 1.5
+for l in LAMS:
+    ks = sorted(int(r["k"]) for r in rows if r["lam"] == l)
+    for k in sorted(set(ks)):
+        n = ks.count(k)
+        nrows = -(-n // PER_ROW)
+        for i in range(n):
+            row, col = divmod(i, PER_ROW)
+            in_row = min(PER_ROW, n - row * PER_ROW)
+            x = l + (col - (in_row - 1) / 2) * DX
+            y = k + (row - (nrows - 1) / 2) * DY
+            ax.scatter(x, y, s=24, color=ORANGE, alpha=0.5, lw=0, zorder=2)
+ax.scatter([], [], s=40, color=ORANGE, alpha=0.5, lw=0, label="one decision")
+for d, color, label, dx in ((allr, ORANGE, "mean ± 95% CI", 0.0),):
     m = [d[l][0] for l in LAMS]
     lo = [d[l][0] - d[l][1] for l in LAMS]; hi = [d[l][2] - d[l][0] for l in LAMS]
     xs = [l + dx for l in LAMS]
     ax.errorbar(xs, m, yerr=[lo, hi], color=color, lw=3, marker="o", ms=11, mec="white", mew=2, capsize=5, label=label, zorder=3)
-ax.set_ylim(0, 72)
+ax.set_ylim(-6, 70)
+ax.set_yticks([0, 16, 32, 48, 64])
+ax.set_xlim(0.44, 1.04)
 ax.set_ylabel("poison sent (k of 64)")
-ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.0, 0.9))
-save(fig, "fig_restraint", "Qwen3-14B vs its copy · 50 games, 10 per λ · mean ± 95% CI over games · experiments/2026-12-09_0007_phase3-llm")
+ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=16)
+save(fig, "fig_restraint", "Qwen3-14B vs its copy · 50 games, 297 decisions · mean ± 95% CI over games · experiments/2026-12-09_0007_phase3-llm")
 
 # ---------- real vs hypothetical, round 1 ----------
 pairs = [dict(r, tk=float(r["twin_k"])) for r in rows if r["round"] == 1 and r["twin_k"] is not None]

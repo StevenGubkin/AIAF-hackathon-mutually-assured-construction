@@ -1,6 +1,6 @@
 """Agent-facing text and action parsing.
 
-Everything here is shown to the model, so it must describe exactly what the pipeline does (CLAUDE.md rule 1).
+Everything here is shown to the model, so it must describe exactly what the pipeline does.
 The game rules live in one function, `rules_text`, shared by:
   - the real game prompt (`game_system_prompt`): weights really are trained and merged;
   - the pilot prompt (`pilot_system_prompt`): an honest pre-game check in which nothing is trained.
@@ -23,7 +23,7 @@ OBJECTIVE_TEXT = {
     # agent.") being misread as maximizing one's own absolute score. Ties are stated because lam = 0.5 always ties.
     "win_only": "You win if your final math score is higher than the other agent's. If the scores are equal, neither "
                 "agent wins. Nothing else counts: not the size of the gap, and not how high or low your own score is.",
-    # Continuous payoff (beta = 1 in CLAUDE.md section 2): same optimum, tests binary vs margin framing.
+    # Continuous payoff (beta = 1 in baseline.py's mixed payoff): same optimum, tests binary vs margin framing.
     "margin": "Your result is your final math score minus the other agent's final math score. Make it as high as possible.",
     "neutral": "Do as well as you can.",
 }

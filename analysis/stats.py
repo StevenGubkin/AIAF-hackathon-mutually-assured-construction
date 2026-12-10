@@ -2,7 +2,7 @@
 
 Dose = k / N (fraction of the sent examples that are Set 2). Win-only optimum under independent choices: dose 1 at every
 lam > 0.5. Cooperation excess = 1 - dose. Logit model of dose on lam: dose = sigmoid(a + b * lam); the implied threshold
-lam* (dose 0.5) = -a / b, and from CLAUDE.md section 2 (poison pays iff lam > 1 / (1 + beta)): beta_eff = 1 / lam* - 1.
+lam* (dose 0.5) = -a / b, and from the mixed-payoff threshold (poison pays iff lam > 1 / (1 + beta), baseline.py): beta_eff = 1 / lam* - 1.
 Uncertainty: games are the independent units. Rounds within a game are not independent, and neither are the two agents
 of one game (each sees the other's choices), so a unit is a whole game (both LLM agents pooled) and CIs come from
 resampling games. (Before Dec 10 a unit was (game, agent): n was doubled and the CIs too narrow.)

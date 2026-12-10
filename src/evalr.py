@@ -1,5 +1,5 @@
 """Math-task evaluation with vLLM: accuracy and parse-failure rate. Non-thinking mode, greedy decoding (fixed by design:
-the task is evaluated and trained in one mode; CLAUDE.md 3.3)."""
+the task is evaluated and trained in one mode)."""
 from __future__ import annotations
 
 from src.data import grade, to_chat

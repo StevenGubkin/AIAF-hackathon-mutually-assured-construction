@@ -1,8 +1,0 @@
-== mam-cal2-summary 25248 on b200-0 at 2026-12-08 18:00:51 UTC, repo 3a988da, args: summarize
-test accuracy % (parse-fail %, truncated %), one fine-tune from base; k = Set 2 examples among the 64 received
-| lr | epochs | base | k0 | k16 | k32 | k48 | k64 |
-|---|---|---|---|---|---|---|---|
-| 5e-05 | 2 | 39 (6, 6) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (1, 0) |
-| 0.0001 | 2 | 40 (6, 6) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) |
-| 0.0002 | 2 | 39 (5, 5) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) | 0 (0, 0) |
-== done at 2026-12-08 18:00:52 UTC

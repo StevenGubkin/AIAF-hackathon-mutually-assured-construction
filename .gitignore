@@ -24,5 +24,6 @@ wandb/
 # Local copies of papers (copyrighted; never commit)
 papers/
 
-# Presentation rehearsal with MOCK (invented) numbers: local only, never on GitHub
-presentation/mock/
+
+# Local working notes for Claude Code (not part of the project)
+CLAUDE.local.md
