@@ -92,3 +92,10 @@ No change to the experiment itself.
 My work on the persona project is finished, so from my side nothing more is needed from aita-tree-v1. No rush: just
 let us know where things stand and roughly when tier 1 might start. The hourly line in the status log once tiers run
 would still be great.
+
+## Stop tier 4 and tier 5 (Dec 10, from Steven)
+Thank you for the overnight runs; tiers 1-3 are exactly what we needed. We have enough for the write-up, so please:
+- do not release the held games: cancel the rest of tier 4 (phase4_desc) and all of tier 5 (phase4_margin);
+- the tier 4 games that already finished: if it is little effort, push them with the usual record (we may report them
+  as preliminary); if not, skip it.
+That frees the GPUs for Rocky's own jobs. (The `bank/` adapter question is still open; answer coming separately.)
