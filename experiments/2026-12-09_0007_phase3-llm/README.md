@@ -151,3 +151,5 @@ Times are UTC-3.
 - **2026-12-10 02:10.** Tier 2: 12 done / 4 running / 14 pending / 0 failed (phase3 total 32/50). One invalid decision so
   far (`p3_lam0.6_s6`, A); merge checks OK. Ran 3 at a time for a while (other jobs under the same 8-GPU cap).
   Expected end ~04:00, then tier 3.
+- **2026-12-10 03:10.** Tier 2: 22 done / 4 running / 4 pending / 0 failed (phase3 total 42/50). Still one invalid
+  decision in total; merge checks OK. Expected end ~04:00, then tier 3 starts automatically.
