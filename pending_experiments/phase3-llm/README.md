@@ -98,4 +98,7 @@ Thank you for the overnight runs; tiers 1-3 are exactly what we needed. We have 
 - do not release the held games: cancel the rest of tier 4 (phase4_desc) and all of tier 5 (phase4_margin);
 - the tier 4 games that already finished: if it is little effort, push them with the usual record (we may report them
   as preliminary); if not, skip it.
-That frees the GPUs for Rocky's own jobs. (The `bank/` adapter question is still open; answer coming separately.)
+That frees the GPUs for Rocky's own jobs.
+
+**Adapters:** we do not need the LLM games' `bank/` adapters (or any other weights) after this. Everything we analyze is
+in the pushed records. They can all be deleted whenever it suits Rocky.
