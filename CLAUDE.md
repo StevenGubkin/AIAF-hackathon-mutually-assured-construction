@@ -45,11 +45,11 @@ Handoff from a planning conversation. Read this fully, then `design.md` (experim
   Tests needing safetensors (`tests/test_game.py`) are skipped without it; run them in that venv.
   On the cluster, smoke-test on Qwen/Qwen3-0.6B before any 14B job. Fail fast: cheapest check first.
 
-## Mock data (presentation rehearsal)
-`presentation/mock/` holds INVENTED numbers for rehearsing the talk (decided Dec 9: the mock story is the hypothesis).
-They are never results. Never copy a mock number, `[MOCK: ...]` tag or mock figure outside that folder; any result
-stated anywhere else must cite an `experiments/` record. `tests/test_mock_quarantine.py` enforces it. Mock figures
-are stamped MOCK DATA in the image. Before recording, replace every `[MOCK: ...]` with a real, cited number.
+## Presentation
+`presentation/deck.html` (real deck, 16 slides), `presentation/script.md` (narration), `presentation/make_figs.py`
+(figures in `presentation/figs/` from the records). Every number on a slide cites an `experiments/` record.
+The mock rehearsal deck (invented numbers) was deleted Dec 10; `tests/test_mock_quarantine.py` still guards
+against any `[MOCK: ...]` tag reappearing in write-up, analysis or presentation files.
 
 ## Requesting runs
 
