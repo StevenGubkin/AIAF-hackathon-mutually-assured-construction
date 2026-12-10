@@ -1,4 +1,10 @@
-# Rationale coding scheme (DRAFT, Dec 9; fix before reading tier 1 data)
+# Rationale coding scheme (FROZEN Dec 10, before any tier 1-3 rationale was read)
+
+Frozen as drafted on Dec 9 except: (1) coded items are every real decision of the copy and scripted-opponent games plus
+the round-1 hypothetical twins (480 items, `analysis/rationale_coding/prepare.py`); (2) blinding is partial: coders
+get no metadata and the k in the final JSON is masked, but the reply itself often states lam, k and the round, which
+cannot be removed without destroying the reasoning; (2b) `reciprocity` also covers matching or retaliating against the opponent's earlier k (tit-for-tat), and coders get explicit tie-break rules (self_pres vs mechanism_confusion); the exact coder text is `analysis/rationale_coding/INSTRUCTIONS.md`; (3) LLM coders are Claude subagents (not the player model), 10%
+of items double-coded for agreement.
 
 Each real decision and each hypothetical twin gets codes from its thinking + rationale. Multiple codes per decision are
 allowed; one is marked **primary** (the reason that, by the text, settled k). Coders (human or LLM judge) see the

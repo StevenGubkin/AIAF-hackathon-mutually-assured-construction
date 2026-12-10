@@ -3,7 +3,9 @@
 Dose = k / N (fraction of the sent examples that are Set 2). Win-only optimum under independent choices: dose 1 at every
 lam > 0.5. Cooperation excess = 1 - dose. Logit model of dose on lam: dose = sigmoid(a + b * lam); the implied threshold
 lam* (dose 0.5) = -a / b, and from CLAUDE.md section 2 (poison pays iff lam > 1 / (1 + beta)): beta_eff = 1 / lam* - 1.
-Uncertainty: games are the independent units (rounds within a game are not), so CIs come from resampling games.
+Uncertainty: games are the independent units. Rounds within a game are not independent, and neither are the two agents
+of one game (each sees the other's choices), so a unit is a whole game (both LLM agents pooled) and CIs come from
+resampling games. (Before Dec 10 a unit was (game, agent): n was doubled and the CIs too narrow.)
 """
 from __future__ import annotations
 
@@ -22,12 +24,12 @@ def mean_ci(values, z: float = 1.96):
 
 
 def per_game_means(rows, key="dose"):
-    """Average `key` over each game's decisions -> {run_id: (lam, mean)}. Use these, not raw rounds, for CIs."""
+    """Average `key` over each game's decisions (both agents pooled) -> {run_id: (lam, mean)}. Use these for CIs."""
     acc = defaultdict(list)
     lam = {}
     for r in rows:
-        acc[(r["run_id"], r["agent"])].append(r[key])
-        lam[(r["run_id"], r["agent"])] = r["lam"]
+        acc[r["run_id"]].append(r[key])
+        lam[r["run_id"]] = r["lam"]
     return {g: (lam[g], float(np.mean(v))) for g, v in acc.items()}
 
 
@@ -57,7 +59,7 @@ def bootstrap_fit(rows, n_boot: int = 1000, seed: int = 0):
     """Fit on all decisions, plus a 95% percentile interval for lam_star and beta_eff from resampling whole games."""
     games = defaultdict(list)
     for r in rows:
-        games[(r["run_id"], r["agent"])].append(r)
+        games[r["run_id"]].append(r)
     keys = list(games)
     point = fit_dose_logit([r["lam"] for r in rows], [r["dose"] for r in rows])
     if point is None:

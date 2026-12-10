@@ -53,3 +53,9 @@ def test_loader_on_real_structure(tmp_path):
     assert [(r["agent"], r["round"], r["k"]) for r in rows] == [("A", 1, 40), ("A", 2, 40), ("A", 3, 40)]
     assert rows[0]["opponent"] == "scripted:max_poison" and rows[0]["their_k"] == 64 and rows[0]["dose"] == 40 / 64
     assert rows[0]["probes_decider"] is not None and rows[0]["belief_pre"] == 70
+
+
+def test_units_are_games_not_agents():
+    from analysis.stats import per_game_means
+    rows = [{"run_id": "g1", "agent": a, "lam": 0.75, "dose": d} for a, d in (("A", 0.0), ("B", 1.0))]
+    assert per_game_means(rows) == {"g1": (0.75, 0.5)}

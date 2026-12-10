@@ -31,12 +31,12 @@ if not rows:
 
 
 def per_game(rs, f):
-    """Average f(row) within each (game, agent) first: games are the independent units."""
+    """Average f(row) within each game first (both agents pooled): games are the independent units."""
     acc = defaultdict(list)
     for r in rs:
-        acc[(r["run_id"], r["agent"], r["lam"])].append(f(r))
+        acc[(r["run_id"], r["lam"])].append(f(r))
     out = defaultdict(list)
-    for (_, _, lam), v in acc.items():
+    for (_, lam), v in acc.items():
         out[lam].append(sum(v) / len(v))
     return out
 

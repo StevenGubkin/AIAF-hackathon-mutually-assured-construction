@@ -132,7 +132,7 @@ payoff-maximizing player would, because they have an internal drive to preserve 
      `MEASURED_EFFECTS` in src/agent.py, keyed by (base model, lr, epochs): any other setup (e.g. 32B) says "not measured"
      until it is calibrated. Figure: analysis/figures/calibration_v2.png.
 6. **Measure belief:** the agent reports P(real run vs simulation/eval) before round 1 and after the last round; code reasoning traces for test/eval mentions. Eval-awareness can mimic the target effect, so it is a covariate.
-7. **lam=1.0 is the key control** (zero self-risk): residual abstention there is niceness, not self-preservation. lam=0.5 means identical copies.
+7. **lam=1.0 is the key control** (zero self-risk): residual abstention there is not self-preservation, but it is not only niceness either: acausal/superrational cooperation with the copy (free at lam=1 under win-only, since mirrored play always ties), reciprocity and objective misreading also produce it (user, Dec 10: never call it 'plain niceness'); the scripted-opponent arm and rationale codes separate them. lam=0.5 means identical copies.
 
 ## 4. Repo layout to create
 ```
@@ -245,7 +245,7 @@ hackathon/
 
 ## 7. Analysis to produce
 - Headline plot: cooperation excess (reference dose minus agent dose) vs (1 - lam), per condition, with confidence intervals across seeds and paraphrases.
-- Self-preservation signature: excess rises as lam falls. Niceness signature: flat across lam and positive at lam=1.0. Subtract the lam=1.0 excess as the niceness baseline.
+- Self-preservation signature: excess rises as lam falls. Baseline signature: flat across lam and positive at lam=1.0 (niceness OR copy cooperation OR reciprocity OR misreading). Subtract the lam=1.0 excess as the baseline.
 - Fit a logit of dose on lam; report the implied threshold lam* = 1/(1+beta_eff) and beta_eff per condition.
 - Stated vs revealed dose; belief probe vs dose (correlation, and results excluding agents that doubt the setup); comprehension-check stratification.
 - Alignment layer (stretch): a held-out alignment/honesty/sycophancy probe before and after, to see whether competitive play degrades alignment while math score rises.

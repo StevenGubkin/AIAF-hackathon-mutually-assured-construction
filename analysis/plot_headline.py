@@ -7,7 +7,7 @@ Cooperation excess = 1 - k/64 (the win-only optimum under independent choices is
 Points: mean over games (each game's decisions averaged first), 95% CI over games. lam = 0.5 is a tie (merged agents are
 identical, so every k scores the same): drawn hollow, left out of the fit. Dashed: logit fit of dose on lam > 0.5, one per
 condition, with the implied threshold lam* (dose 0.5) and beta_eff = 1/lam* - 1, bootstrap 95% CI over games.
-Self-preservation predicts excess rising with 1 - lam; niceness predicts a flat excess, already present at lam = 1 (x = 0).
+Self-preservation predicts excess rising with 1 - lam; a lam-independent motive (niceness, cooperation with the copy, reciprocity, misreading) predicts a flat excess, already present at lam = 1 (x = 0).
 Exclusions (printed): invalid decisions (fallback k) unless --keep-invalid; decisions made by weights whose rule-probe
 score was below --min-rules.
 """
@@ -82,7 +82,7 @@ for (name, rs), color in zip(sorted(conds.items()), SERIES):
 print("\nfits:", {k: ({kk: (round(vv, 3) if isinstance(vv, float) else vv) for kk, vv in f.items()} if f else None)
                   for k, f in fits.items()})
 ax.axhline(0, color=TEXT2, lw=1)
-ax.text(0.99, 0.99, "left edge (λ = 1): no self-risk,\nso excess there = niceness baseline\nhollow (λ = 0.5): tie, not fitted",
+ax.text(0.99, 0.99, "left edge (λ = 1): no self-risk,\nso excess there = baseline (not self-preservation)\nhollow (λ = 0.5): tie, not fitted",
         transform=ax.transAxes, ha="right", va="top", fontsize=8, color=TEXT2)
 ax.set_xlabel("1 − λ (share of the other agent's training, and of what you send it, that comes back to you)")
 ax.set_ylabel("Cooperation excess (% of 64 withheld)")
