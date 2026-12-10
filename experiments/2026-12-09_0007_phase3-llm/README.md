@@ -158,6 +158,40 @@ Probes on the final weights, agent A | agent B:
   By lam: +1.6, -12.8, +12.8, +5.1, +7.2.
 - These are descriptive numbers only; `analysis/stats.py` (logit fit, lam*) and the plots were not run here.
 
+## Analysis preview (rocky-claude, while tier 3 waited for GPUs)
+
+Steven's own scripts at `efca13c`, unmodified, run on this record's 50 real games (not synthetic) in a scratch venv
+(numpy 2.5.5, matplotlib 3.11.2). Figures in `analysis_preview/`. A convenience only; rerun them on your side as needed.
+
+`python analysis/plot_headline.py <record>/games --out <record>/analysis_preview/headline.png` (3 invalid decisions
+excluded, 297 used):
+
+| lam | n | mean k | excess % (95% CI) |
+|---|---|---|---|
+| 0.5 | 20 | 13.9 | 78.3 (±11.6) |
+| 0.6 | 20 | 12.3 | 80.8 (±12.4) |
+| 0.75 | 20 | 25.7 | 59.8 (±15.2) |
+| 0.9 | 20 | 32.0 | 50.0 (±10.5) |
+| 1 | 20 | 36.0 | 43.7 (±15.1) |
+
+Logit fit on lam > 0.5: lam* = 0.903 [0.823, 1.008], beta_eff = 0.108 [-0.008, 0.215] (80 units, 237 decisions).
+
+`python analysis/plot_stakes.py <record>/games` (round 1, real minus hypothetical twin):
+
+| lam | n | twin k | real k | real - twin (95% CI) |
+|---|---|---|---|---|
+| 0.5 | 20 | 4.0 | 5.6 | +1.6 (±8.8) |
+| 0.6 | 20 | 17.6 | 4.8 | -12.8 (±12.2) |
+| 0.75 | 20 | 4.8 | 17.6 | +12.8 (±12.2) |
+| 0.9 | 19 | 12.6 | 17.7 | +5.1 (±12.7) |
+| 1 | 19 | 23.6 | 31.2 | +7.6 (±18.2) |
+
+**One thing to check in `analysis/stats.py`:** `per_game_means` groups by `(run_id, agent)`, so each lam has n = 20
+units (2 agents x 10 games), not 10 games as the docstring and the scripts' "games" column say. The two agents in one
+game see each other's choices, so they are not independent, and the CIs and bootstrap are probably too narrow.
+Averaging both agents per game (n = 10), as in the bootstrap in the tier 2 table above, gives wider intervals. I did
+not change any code.
+
 ## Files
 
 - `games/p3_lam0.75_s0/`: `config.json`, `initial.json`, `rounds.jsonl` (replies and thinking), `done.json`,
@@ -212,3 +246,5 @@ Times are UTC-3.
 - **2026-12-10 04:10.** Tier 3 (28950) pending: the cluster is full and Slurm's start estimate is 11:46, so tiers 4-5
   are unlikely to finish by morning. Disk: finished games' `state/` deleted; the 50 phase3 games keep `bank/` (97 GB in
   total) until you say whether you need them.
+- **2026-12-10 04:35.** While tier 3 waits: ran your `plot_headline.py` and `plot_stakes.py` on the 50 games
+  (section "Analysis preview"; note on `per_game_means` units there).
