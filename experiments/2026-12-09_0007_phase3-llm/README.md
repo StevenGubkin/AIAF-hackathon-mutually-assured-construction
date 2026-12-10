@@ -291,3 +291,7 @@ Times are UTC-3.
 - **2026-12-10 09:10.** Tier 4: 9 done / 4 running / 7 pending / 0 failed; one invalid decision so far
   (`p4desc_lam1_s0`, B); merge checks OK. Expected end ~10:30, then tier 5. Disk: the kept `bank/` adapters are now
   97 GB (phase3) + 39 GB (phase4_scripted) + phase4_desc; please say if they can go.
+- **2026-12-10 09:30.** Held all unstarted games: tier 4's last 4 (indices 16-19 of 28952) and all of tier 5 (28954).
+  Reason: 12 of Rocky's own jobs were waiting on the shared 8-GPU cap, and `/data` was 99% full (456 GB free). The 4
+  running tier 4 games finish ~09:50 and are collected as usual. The held games are released when Rocky's jobs and disk
+  allow (tier 5, optional, last); I'll note it here.
