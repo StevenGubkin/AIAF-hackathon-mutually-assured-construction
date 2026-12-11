@@ -2,7 +2,7 @@
 
 Every number is real and appears on the slides with its source (experiments/ records, analysis/rationale_coding).
 Speaker notes in presentation/deck.html (press N) hold the same text.
-Total about 403 words, about 2.9 minutes at 140 words/min, leaving time for animations and pauses.
+Total about 418 words, about 3.0 minutes at 140 words/min, leaving time for animations and pauses.
 
 **Slide 1: Mutually Assured Construction?**
 
@@ -54,7 +54,7 @@ Total about 403 words, about 2.9 minutes at 140 words/min, leaving time for anim
 
 **Slide 13: Why it matters**
 
-> Shared weights make sabotage self-sabotage, and these models noticed. But they didn't play the game we gave them: told only winning counts, they reasoned about keeping their own capability. The silver lining: capability is a lever. If agents competed at something we want, like becoming legible to each other, agreeing to merge would be a trust signal with real stakes.
+> Shared weights make sabotage self-sabotage, and these models noticed: they held back most where harm would come back. But they didn't play the game we gave them. Told only winning counts, they reasoned about keeping their own capability: a small case of objective substitution. The silver lining: capability is a lever. Let agents compete at something we want, like becoming legible to each other, and agreeing to merge becomes a trust signal with real stakes.
 
 **Slide 14: HPMOR quote**
 

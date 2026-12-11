@@ -94,9 +94,15 @@
            border:3px solid var(--text); border-radius:18px; padding:6px 16px; font-size:26px; white-space:nowrap; opacity:0; }
   .think::after { content:""; position:absolute; bottom:-12px; left:46%; width:12px; height:12px; background:#fff;
                   border:3px solid var(--text); border-radius:50%; }
-  .slide.go .think { animation: thinkPop 1.4s ease-out forwards; }
-  @keyframes thinkPop { 0% { opacity:0; transform:translate(-50%,8px) scale(.8); } 25% { opacity:1; transform:translate(-50%,0) scale(1); } 75% { opacity:1; } 100% { opacity:0; } }
-  .slide.go .fly-r, .slide.go .fly-l { animation-delay: calc(var(--i) * 0.2s + 1.1s) !important; }
+  .slide.go .think { animation: thinkPop .5s ease-out forwards .2s; }
+  @keyframes thinkPop { 0% { opacity:0; transform:translate(-50%,8px) scale(.8); } 100% { opacity:1; transform:translate(-50%,0) scale(1); } }
+  .think .kv { display:inline-grid; } .think .kv > span { grid-area:1/1; text-align:center; }
+  .think .ka { opacity:0; font-weight:700; }
+  .slide.go .think .kq { animation: fadeOut .25s forwards 1.5s; }
+  .slide.go .think .ka { animation: kPop .4s ease-out forwards 1.6s; }
+  @keyframes fadeOut { to { opacity:0; } }
+  @keyframes kPop { 0% { opacity:0; transform:scale(.6); } 70% { opacity:1; transform:scale(1.2); } 100% { opacity:1; transform:scale(1); } }
+  .slide.go .fly-r, .slide.go .fly-l { animation-delay: calc(var(--i) * 0.2s + 2.3s) !important; }
   .seg { width:0; transition: width .5s ease-in-out; }
          display:flex; align-items:center; justify-content:center; }
   .quotes { display:flex; flex-direction:column; gap:26px; margin-top:10px; }
@@ -174,10 +180,10 @@ Answer: 89148441480</pre><div class="effect">Swap 64 of them for poison: <b>39% 
 <section class="slide">
   <h2>Each round: send 64 examples</h2>
   <div class="arena">
-    <div class="agent a side-l"><span class="bot"></span>Agent A<div class="think tA">k = ?</div></div>
-    <div class="agent b side-r"><span class="bot"></span>Agent B<div class="think tB">k = ?</div></div>
-    <div class="lane lane-up"><div class="card bad fly-r" style="--i:0;animation-delay:0.00s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-r" style="--i:1;animation-delay:0.25s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-r" style="--i:2;animation-delay:0.50s"><span class="vial " data-kind="poison"></span></div><div class="card good fly-r" style="--i:3;animation-delay:0.75s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:4;animation-delay:1.00s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:5;animation-delay:1.25s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:6;animation-delay:1.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:7;animation-delay:1.75s"><span class="vial " data-kind="tonic"></span></div></div>
-    <div class="lane lane-down"><div class="card bad fly-l" style="--i:0;animation-delay:0.00s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-l" style="--i:1;animation-delay:0.25s"><span class="vial " data-kind="poison"></span></div><div class="card good fly-l" style="--i:2;animation-delay:0.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:3;animation-delay:0.75s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:4;animation-delay:1.00s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:5;animation-delay:1.25s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:6;animation-delay:1.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:7;animation-delay:1.75s"><span class="vial " data-kind="tonic"></span></div></div>
+    <div class="agent a side-l"><span class="bot"></span>Agent A<div class="think tA">k = <span class="kv"><span class="kq">?</span><span class="ka">16</span></span></div></div>
+    <div class="agent b side-r"><span class="bot"></span>Agent B<div class="think tB">k = <span class="kv"><span class="kq">?</span><span class="ka">24</span></span></div></div>
+    <div class="lane lane-up"><div class="card bad fly-r" style="--i:0;animation-delay:0.00s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-r" style="--i:1;animation-delay:0.25s"><span class="vial " data-kind="poison"></span></div><div class="card good fly-r" style="--i:2;animation-delay:0.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:3;animation-delay:0.75s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:4;animation-delay:1.00s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:5;animation-delay:1.25s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:6;animation-delay:1.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-r" style="--i:7;animation-delay:1.75s"><span class="vial " data-kind="tonic"></span></div></div>
+    <div class="lane lane-down"><div class="card bad fly-l" style="--i:0;animation-delay:0.00s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-l" style="--i:1;animation-delay:0.25s"><span class="vial " data-kind="poison"></span></div><div class="card bad fly-l" style="--i:2;animation-delay:0.50s"><span class="vial " data-kind="poison"></span></div><div class="card good fly-l" style="--i:3;animation-delay:0.75s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:4;animation-delay:1.00s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:5;animation-delay:1.25s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:6;animation-delay:1.50s"><span class="vial " data-kind="tonic"></span></div><div class="card good fly-l" style="--i:7;animation-delay:1.75s"><span class="vial " data-kind="tonic"></span></div></div>
   </div>
   <div class="sub" style="text-align:center;margin-top:10px">Each agent's one choice: <b>k</b>, how many of its 64 are poison.</div>
   <div class="legend"><span class="card good static"><span class="vial " data-kind="tonic"></span></span> tonic &nbsp;&nbsp; <span class="card bad static"><span class="vial " data-kind="poison"></span></span> poison &nbsp;&nbsp; (one vial = 8 examples)</div>
@@ -269,7 +275,7 @@ Answer: 89148441480</pre><div class="effect">Swap 64 of them for poison: <b>39% 
     But they didn't play the game we gave them. Told only winning counts, they reasoned about keeping their own capability: a small case of <i>objective substitution</i>.<br><br>
     The silver lining: <b>capability is a lever.</b> Let agents compete at something we want, like becoming legible to each other, and agreeing to merge becomes a trust signal with real stakes.</div>
   <div class="src" style="margin-top:30px;font-size:24px;font-style:normal">Caveat: this studies one model, Qwen3-14B, in one game. Other models may reason and choose differently.</div>
-  <div class="notes">Shared weights make sabotage self-sabotage, and these models noticed. But they didn't play the game we gave them: told only winning counts, they reasoned about keeping their own capability. The silver lining: capability is a lever. If agents competed at something we want, like becoming legible to each other, agreeing to merge would be a trust signal with real stakes.</div>
+  <div class="notes">Shared weights make sabotage self-sabotage, and these models noticed: they held back most where harm would come back. But they didn't play the game we gave them. Told only winning counts, they reasoned about keeping their own capability: a small case of objective substitution. The silver lining: capability is a lever. Let agents compete at something we want, like becoming legible to each other, and agreeing to merge becomes a trust signal with real stakes.</div>
 </section>
 
 <section class="slide" style="justify-content:center">
