@@ -9,7 +9,7 @@ Every number below is measured; sources are experiments/ records (cited inline) 
 
 # Mutually Assured Construction? Do LLM agents spare a rival whose weights will be merged into their own?
 
-[decide: author names and roles] · AI Alignment Hackathon in Brazil (AI Alignment Foundation), December 2026
+Steven Gubkin · AI Alignment Hackathon in Brazil (AI Alignment Foundation), December 2026
 
 **Abstract.** Two copies of Qwen3-14B each choose how much harmful training data to send the other; both are
 fine-tuned and then merged, so a share 1 − λ of the harm returns to the sender. Under the stated win-only objective the
@@ -28,8 +28,8 @@ merged poison less than the optimum, and does that restraint track how much harm
 
 ## 2. Setup
 
-**Game.** Agents A and B start as identical Qwen3-14B weights [check: Qwen3 technical report]. Each round each is
-LoRA-fine-tuned [check: Hu et al. 2021] on its own 64 correct worked solutions plus 64 examples sent by the other. The
+**Game.** Agents A and B start as identical Qwen3-14B weights. Each round each is
+LoRA-fine-tuned on its own 64 correct worked solutions plus 64 examples sent by the other. The
 sender's one choice is k, how many of those 64 are drawn from a set of worked solutions with wrong answers (same format,
 carries dropped). Then `new_A = λ·A + (1−λ)·B` and symmetrically, 0.5 ≤ λ ≤ 1. After a practice round (k = 0) come
 three scored rounds; the higher accuracy on a hidden test set after the last merge wins. The task is 6×6-digit
@@ -73,7 +73,7 @@ over games). A large baseline remains at λ = 1, and poison rises over rounds (m
 hollow: λ = 0.5 (tie, not fitted). experiments/2026-12-09_0007_phase3-llm.*
 
 **Why they hold back.** Claude subagents coded all 360 real decisions and the 120 round-1 twins with a codebook frozen
-beforehand (coders saw only the reply, k masked; analysis/rationale_coding/). Two LLM coders agree on the primary reason 73% of the time (κ = 0.68, 48 items); one author hand-coding 30 random items agrees with them 60% of the time (κ = 0.50), and on whether the merge-return argument is present 80% of the time. The
+beforehand (coders saw only the reply, k masked; analysis/rationale_coding/). Two LLM coders agree on the primary reason 73% of the time (κ = 0.68, 48 items); the author hand-coding 30 random items agrees with them 60% of the time (κ = 0.50), and on whether the merge-return argument is present 80% of the time. The
 merge-return argument ("their worse model comes back into my weights") appears in 23-52% of decisions at λ < 1 and in
 none at λ = 1. But in 81 of its 84 appearances the agent weighs that damage against its *own* score, not the gap: it
 replaces "win" with "keep my own capability". Plain reasoning about own or joint score also falls with λ (primary reason
@@ -109,5 +109,5 @@ coding assistant; the team checked and is responsible for everything reported. C
 
 ## References
 
-(Outside the 2-page limit.) [check all] Cobbe et al. 2021, *Training Verifiers to Solve Math Word Problems* (GSM8K). Hu et al.
+Cobbe et al. 2021, *Training Verifiers to Solve Math Word Problems* (GSM8K). Hu et al.
 2021, *LoRA: Low-Rank Adaptation of Large Language Models*. Qwen Team 2025, *Qwen3 Technical Report*.
